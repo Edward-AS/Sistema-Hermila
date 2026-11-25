@@ -1,8 +1,10 @@
-ARQUITECTURA.md
+**/ARQUITECTURA.md
 AGENTS.md
+**/Arquitectura y Herramientas Tecnologicas.pdf
 
 __pycache__/
 
 base_de_datos/
 docs/
-Arquitectura y Herramientas Tecnologicas.pdf
+
+*.pyc
