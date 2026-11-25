@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Accesos excepcionales · Hermila{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-key me-2"></i>Accesos excepcionales (RF-15)</h2>
+  <a href="{% url 'usuarios:dashboard' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-clock me-2"></i>Pendientes</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hermila align-middle">
+          <thead>
+            <tr><th>Solicitante / Área</th><th>Expediente</th><th>Info solicitada</th><th>Fecha</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            {% for s in solicitudes_pendientes %}
+            <tr>
+              <td>{{ s.id_usuario.nombre_empleado }}<br><small class="text-muted">{{ s.id_usuario.tipo_area }}</small></td>
+              <td>#{{ s.id_expediente }}</td>
+              <td>{{ s.info_solicitada }}</td>
+              <td>{{ s.fecha_hora_solicitud|date:"d/m/Y H:i" }}</td>
+              <td><span class="badge bg-warning text-dark">Pendiente</span></td>
+              <td>
+                {% if es_direccion %}
+                  <button class="btn btn-sm btn-success" onclick="abrirConfirmacion([{campo:'Acceso', antes:'Pendiente', despues:'Aprobada'}], function(){ alert('Acceso aprobado (RF-15).'); })">Autorizar</button>
+                  <button class="btn btn-sm btn-danger" onclick="abrirConfirmacion([{campo:'Acceso', antes:'Pendiente', despues:'Rechazada'}], function(){ alert('Acceso rechazado (RF-15).'); })">Rechazar</button>
+                {% else %}
+                  <span class="badge bg-secondary text-white">Espera resolución</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Sin solicitudes pendientes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-clock-history me-2"></i>Resueltas</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hermila align-middle">
+          <thead>
+            <tr><th>Solicitante</th><th>Decisión</th><th>Dirección evaluó</th><th>Vigencia</th></tr>
+          </thead>
+          <tbody>
+            {% for s in solicitudes_resueltas %}
+            <tr>
+              <td>{{ s.id_usuario.nombre_empleado }}</td>
+              <td><span class="badge {% if s.estado == 'Aprobada' %}bg-success{% else %}bg-danger{% endif %}">{{ s.estado }}</span></td>
+              <td>{{ s.id_usuario_direccion.nombre_empleado|default:"—" }}</td>
+              <td>{{ s.fecha_hora_fin_acceso|date:"d/m/Y H:i"|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Sin solicitudes resueltas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not es_direccion %}
+<div class="alert alert-info border-0 mt-3">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>Nota (RF-15):</strong> como personal operativo, solo puede ver el estado de sus propias solicitudes. Los botones de autorización/rechazo son exclusivos de Dirección. El acceso excepcional es temporal, de solo lectura y se revoca automáticamente al vencer el plazo (RN-33).
+</div>
+{% endif %}
+{% endblock %}

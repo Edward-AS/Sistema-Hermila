@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Hermila{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0" style="color:#4A2565;">
+    <i class="bi bi-house-door me-2"></i> Buen día, {{ usuario_sesion.nombre_empleado }}
+  </h2>
+  <span class="badge bg-primary">{{ area_sesion }}</span>
+</div>
+
+<!-- Tarjetas de indicadores -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card-indicador">
+      <div class="etiqueta">Alertas de riesgo</div>
+      <div class="numero" style="color:#dc3545;">{{ alertas_activas|default:0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card-indicador">
+      <div class="etiqueta">Casos inactivos ≥ 30 días</div>
+      <div class="numero" style="color:#fd7e14;">{{ casos_inactivos|default:0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card-indicador">
+      <div class="etiqueta">Expedientes activos</div>
+      <div class="numero" style="color:#5B2C6F;">{{ expedientes_activos|default:0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card-indicador">
+      <div class="etiqueta">Instrucciones pendientes</div>
+      <div class="numero" style="color:#4A2565;">{{ instrucciones_pendientes|default:0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Columna izquierda: lista priorizada de alertas -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-exclamation-triangle me-2"></i>Alertas activas</h5>
+        <span class="badge bg-dark">Prioridad: Alto → Medio → Pendiente</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hermila align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width:10%">Folio</th>
+              <th>Mujer</th>
+              <th style="width:16%">Tipo de alerta</th>
+              <th style="width:14%">Riesgo</th>
+              <th style="width:16%">Generación</th>
+              <th style="width:20%">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alerta in alertas %}
+            <tr>
+              <td><strong>#{{ alerta.id_expediente }}</strong></td>
+              <td>{{ alerta.nombre_mujer|default:"—" }}</td>
+              <td>
+                <span class="badge {% if alerta.tipo_alerta == 'Riesgo elevado' %}badge-riesgo-alto{% else %}badge-riesgo-medio{% endif %}">
+                  {{ alerta.tipo_alerta }}
+                </span>
+              </td>
+              <td>
+                <span class="badge {% if alerta.nivel_riesgo == 'Alto' %}badge-riesgo-alto
+                  {% elif alerta.nivel_riesgo == 'Medio' %}badge-riesgo-medio{% else %}badge-riesgo-bajo{% endif %}">
+                  {{ alerta.nivel_riesgo|default:"—" }}
+                </span>
+              </td>
+              <td>{{ alerta.fecha_generacion|default:"—" }}</td>
+              <td>
+                <a href="{% url 'expedientes:detalle' alerta.id_expediente %}" class="btn btn-sm btn-outline-primary">Abrir expediente</a>
+                {% if area_sesion != 'Recepción' %}
+                  <button class="btn btn-sm btn-warning" onclick="abrirConfirmacion([{campo:'Alerta', antes:'Activa', despues:'Atendida/Resuelta'}], function(){ alert('Alerta resuelta (RF-17).'); })">Revalorar / Atender</button>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-3">No hay alertas activas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna derecha: Instrucciones de Dirección -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-building me-2"></i>Instrucciones de Dirección</h5>
+      </div>
+      <div class="card-body">
+        {% if es_direccion %}
+          <p class="small text-muted">Desde este panel puede registrar instrucciones, asignar recursos y autorizar cierres excepcionales (RF-11).</p>
+          <a href="#" class="btn btn-primario-hermila w-100 mb-2">Nueva instrucción o recurso</a>
+        {% else %}
+          <p class="small text-muted">Las instrucciones emitidas por Dirección para su área aparecen aquí.</p>
+          <div class="alert alert-info border-0 bg-light text-dark small">
+            Sin instrucciones pendientes para su área.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

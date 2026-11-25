@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Panel de Dirección · Hermila{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-building me-2"></i>Panel de Dirección / Coordinación</h2>
+  <a href="{% url 'usuarios:dashboard' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+</div>
+
+<div class="row g-3">
+  <!-- Columna izquierda: Nueva instrucción / recurso -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-pencil-square me-2"></i>Nueva instrucción o recurso (RF-11)</h5>
+      </div>
+      <div class="card-body">
+        <ul class="nav nav-tabs mb-3" id="tabs-direccion">
+          <li class="nav-item"><button class="nav-link active" id="tab-instruccion" data-bs-toggle="tab" data-bs-target="#pane-instruccion">Instrucción</button></li>
+          <li class="nav-item"><button class="nav-link" id="tab-recurso" data-bs-toggle="tab" data-bs-target="#pane-recurso">Asignar recurso</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="pane-instruccion">
+            <form method="post" id="form-instruccion" novalidate>
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label-hermila">Área destinataria</label>
+                <select class="form-select" name="area_destinataria" required>
+                  <option value="">Seleccione área</option>
+                  <option>Recepción</option>
+                  <option>Trabajo Social</option>
+                  <option>Psicología</option>
+                  <option>Asesoría Jurídica</option>
+                  <option>Personal de canalizaciones</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label-hermila">Folio del expediente</label>
+                <input type="number" name="folio_expediente" class="form-control" placeholder="Número de expediente" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label-hermila">Instrucción</label>
+                <textarea name="instruccion" class="form-control" rows="4" required placeholder="Instrucción operativa o justificación"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primario-hermila">Enviar instrucción</button>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="pane-recurso">
+            <div class="alert alert-info border-0">
+              <small>Asigne recursos del Instituto al caso (coordinación de personal, tiempo, apoyo logístico).</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna derecha: Casos prioritarios e instrucciones emitidas -->
+  <div class="col-lg-7">
+    <div class="row g-3">
+      <div class="col-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-bottom">
+            <h6 class="mb-0" style="color:#4A2565;">Casos prioritarios</h6>
+          </div>
+          <div class="card-body p-2">
+            <div class="list-group list-group-flush">
+              {% for caso in casos_prioritarios %}
+              <div class="list-group-item d-flex justify-content-between align-items-start p-2">
+                <div>
+                  <div class="fw-semibold small">#{{ caso.id_expediente }} · {{ caso.nombre_mujer }}</div>
+                  <div class="text-danger small"><i class="bi bi-exclamation-circle me-1"></i> Riesgo {{ caso.nivel_riesgo }}</div>
+                </div>
+                <button class="btn btn-sm btn-outline-primary">Abrir</button>
+              </div>
+              {% empty %}
+              <div class="list-group-item text-center text-muted small p-3">Sin casos prioritarios.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-bottom">
+            <h6 class="mb-0" style="color:#4A2565;">Instrucciones emitidas</h6>
+          </div>
+          <div class="card-body p-2">
+            <div class="list-group list-group-flush">
+              {% for inst in instrucciones_emitidas %}
+              <div class="list-group-item d-flex justify-content-between align-items-start p-2">
+                <div>
+                  <div class="fw-semibold small">#{{ inst.id_expediente }}</div>
+                  <div class="text-muted small">{{ inst.fecha_hora_accion|date:"d/m/Y H:i" }}</div>
+                </div>
+                <span class="badge bg-primary text-white small">{{ inst.tipo_accion|truncatechars:18 }}</span>
+              </div>
+              {% empty %}
+              <div class="list-group-item text-center text-muted small p-3">Sin instrucciones emitidas.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

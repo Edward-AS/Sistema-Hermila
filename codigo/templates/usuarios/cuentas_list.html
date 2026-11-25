@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Cuentas y roles · Hermila{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-people me-2"></i>Cuentas y roles (RF-18)</h2>
+  <a href="{% url 'usuarios:cuenta_create' %}" class="btn btn-primario-hermila btn-sm">Nueva cuenta</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hermila align-middle">
+        <thead>
+          <tr>
+            <th>Nombre del empleado</th>
+            <th>Usuario / correo</th>
+            <th>Rol / Área</th>
+            <th>Estado</th>
+            <th>Último cambio de estado</th>
+            <th style="width:16%">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cuenta in cuentas %}
+          <tr>
+            <td>{{ cuenta.nombre_empleado }}</td>
+            <td>{{ cuenta.email }}</td>
+            <td><span class="badge bg-light text-dark border">{{ cuenta.tipo_area }}</span></td>
+            <td>
+              <span class="badge {% if cuenta.estado_cuenta == 'Activa' %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ cuenta.estado_cuenta }}
+              </span>
+            </td>
+            <td class="text-muted small">{{ cuenta.fecha_hora_mod_estado|date:"d/m/Y H:i" }}</td>
+            <td>
+              {% if cuenta.estado_cuenta == 'Activa' %}
+                <a href="{% url 'usuarios:cuenta_estado' cuenta.pk %}?estado=Inactiva" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Desactivar esta cuenta? Se revoca el acceso inmediatamente (RF-18).')">Desactivar</a>
+              {% else %}
+                <a href="{% url 'usuarios:cuenta_estado' cuenta.pk %}?estado=Activa" class="btn btn-sm btn-outline-success">Reactivar</a>
+              {% endif %}
+              <a href="{% url 'usuarios:cuenta_edit' cuenta.pk %}" class="btn btn-sm btn-outline-primary">Editar rol/datos</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No hay cuentas registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if is_paginated %}
+  <div class="card-footer bg-transparent border-0 d-flex justify-content-center">
+    <nav>
+      <ul class="pagination">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>{% endif %}
+        <li class="page-item active"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+<div class="alert alert-info border-0 mt-3">
+  <i class="bi bi-shield-lock me-1"></i>
+  <strong>Reglas (RF-18 / RN-40):</strong> Este módulo es exclusivo de Dirección. No se permite eliminación definitiva de cuentas; solo se suspenden cambiando el estado a "Inactiva", preservando el historial de acciones (bitácora de auditoría).
+</div>
+{% endblock %}
