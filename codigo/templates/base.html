@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hermila · Instituto Municipal de la Mujer{% endblock %}</title>
+
+  <!-- Bootstrap 5 (local) -->
+  <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap.min.css' %}">
+  <!-- Estilos institucionales -->
+  <link rel="stylesheet" href="{% static 'css/hermila.css' %}">
+  <!-- Iconos Bootstrap -->
+  <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap-icons.min.css' %}">
+</head>
+<body>
+
+  <!-- ===== AVISO DE INACTIVIDAD (toast) ===== -->
+  <div id="aviso-inactividad" class="toast bg-warning text-dark border border-danger" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header bg-warning text-dark">
+      <strong class="me-auto"><i class="bi bi-clock"></i> Sesión por inactividad</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+    </div>
+    <div class="toast-body">
+      Su sesión se cerrará automáticamente por inactividad en
+      <span id="contador-aviso" class="fw-bold">00:45</span>. Interactúe con la página para mantenerla activa.
+    </div>
+  </div>
+
+  <!-- ===== MODAL: INACTIVIDAD (SEG-06 / RF-19) ===== -->
+  <div class="modal fade" id="modal-inactividad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-danger">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="bi bi-clock me-2"></i>Sesión por inactividad</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          Ha transcurrido el tiempo de inactividad permitido (45 minutos). ¿Desea mantener la sesión abierta?
+        </div>
+        <div class="modal-footer">
+          <span class="text-secondary me-auto">Tiempo restante: <span id="contador-inactividad" class="fw-dark">00:45</span></span>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar sesión</button>
+          <button type="button" class="btn btn-primary" id="btn-mantener-sesion">Mantener sesión activa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: CONFIRMACIÓN EXPLÍCITA (RF-16) ===== -->
+  <div class="modal fade" id="modal-confirmacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Confirmar actualización de datos</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small">Revise los campos que se van a modificar. Confirme para guardar los cambios.</p>
+          <ul class="list-group list-group-flush" id="lista-cambios"></ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btn-confirmar-cambio">Confirmar y guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header-hermila py-2 px-3 d-flex flex-wrap align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <a href="{% url 'usuarios:dashboard' %}" class="brand d-flex align-items-center gap-2">
+        <i class="bi bi-shield-check"></i>
+        <span>Hermila · Instituto Municipal de la Mujer</span>
+      </a>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      {% if usuario_sesion %}
+        <span class="badge-rol">{{ area_sesion }}</span>
+        <span class="text-white small d-none d-md-inline">{{ usuario_sesion.nombre_empleado }}</span>
+        <a href="{% url 'usuarios:logout' %}?next={{ request.path }}" class="btn-salir btn btn-sm px-3 py-2">
+          <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="d-flex">
+    <!-- ===== MENÚ LATERAL (RF-07: filtrado por rol) ===== -->
+    <aside class="sidebar-hermila">
+      <nav class="nav flex-column p-3">
+        <!-- Opciones para todas las áreas operativas -->
+        <a href="{% url 'alertas:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'alertas' %}active{% endif %}">
+          <i class="bi bi-bell me-2"></i> Alertas e inicio
+          {% if alertas_activas %}<span class="contador">{{ alertas_activas }}</span>{% endif %}
+        </a>
+        <a href="{% url 'expedientes:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'expedientes' %}active{% endif %}">
+          <i class="bi bi-search me-2"></i> Buscar expedientes
+        </a>
+        <a href="{% url 'accesos_excepcionales:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'accesos_excepcionales' %}active{% endif %}">
+          <i class="bi bi-key me-2"></i> Accesos excepcionales
+        </a>
+
+        {% if area_sesion == 'Recepción' %}
+        <a href="#" class="nav-link {% if request.resolver_match.namespace == 'expedientes' %}active{% endif %}">
+          <i class="bi bi-person-plus me-2"></i> Registrar nuevo caso
+        </a>
+        {% endif %}
+
+        {% if es_direccion %}
+        <hr class="my-3">
+        <a href="{% url 'direccion:panel' %}" class="nav-link {% if request.resolver_match.namespace == 'direccion' %}active{% endif %}">
+          <i class="bi bi-building me-2"></i> Panel de Dirección
+        </a>
+        <a href="#" class="nav-link">
+          <i class="bi bi-graph-up me-2"></i> Reportes estadísticos
+        </a>
+        <a href="{% url 'usuarios:cuentas_list' %}" class="nav-link {% if request.resolver_match.url_name == 'cuentas_list' %}active{% endif %}">
+          <i class="bi bi-people me-2"></i> Cuentas y roles
+        </a>
+        {% endif %}
+      </nav>
+
+      <div class="pie-confidencial">
+        <i class="bi bi-shield-lock me-1"></i>
+        Información confidencial. Uso exclusivo del personal autorizado del IMM. Toda acción queda registrada.
+      </div>
+    </aside>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <main class="main-content">
+      {% include 'partials/mensajes.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="{% static 'lib/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/inactividad.js' %}"></script>
+  <script src="{% static 'js/catalogos.js' %}"></script>
+  <script src="{% static 'js/confirmaciones.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

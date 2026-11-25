@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Buscar expedientes · Hermila{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-search me-2"></i>Buscar expedientes</h2>
+  <a href="{% url 'usuarios:dashboard' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+</div>
+
+<!-- Formulario de búsqueda (RF-06) -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3" id="form-busqueda">
+      <div class="col-md-4">
+        <label class="form-label-hermila">Nombre completo</label>
+        <input type="text" name="q_nombre" class="form-control" placeholder="Nombre de la mujer">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label-hermila">Número de expediente</label>
+        <input type="number" name="q_expediente" class="form-control" placeholder="Folio">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label-hermila">Teléfono / CURP</label>
+        <input type="text" name="q_contacto" class="form-control" placeholder="Teléfono o CURP">
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primario-hermila w-100">Buscar</button>
+      </div>
+    </form>
+    <p class="small text-muted mt-2">Búsqueda por coincidencias parciales (RF-06). Resultados en 5–10 segundos (RR-01).</p>
+  </div>
+</div>
+
+<!-- Resultados (filtrados por visibilidad de área en backend, RF-07) -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+    <h5 class="mb-0" style="color:#4A2565;">Resultados <span class="badge bg-light text-dark">{{ expedientes|length }}</span></h5>
+    <span class="text-muted small">Visibilidad filtrada por área: {{ area }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hermila align-middle">
+      <thead>
+        <tr>
+          <th style="width:12%">Folio</th>
+          <th>Mujer</th>
+          <th style="width:14%">Estado del caso</th>
+          <th style="width:14%">Riesgo</th>
+          <th style="width:16%">Primera atención</th>
+          <th style="width:20%">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exp in expedientes %}
+        <tr>
+          <td><strong>#{{ exp.id_expediente }}</strong></td>
+          <td>{{ exp.id_mujer.nombre_completo }}</td>
+          <td>
+            <span class="badge {% if exp.estado_caso == 'Cerrado' %}badge-estado-cerrado{% else %}badge-estado-activo{% endif %}">
+              {{ exp.estado_caso }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if exp.riesgo_inicial == 'Alto' %}badge-riesgo-alto
+              {% elif exp.riesgo_inicial == 'Medio' %}badge-riesgo-medio{% else %}badge-riesgo-bajo{% endif %}">
+              {{ exp.riesgo_inicial }}
+            </span>
+          </td>
+          <td>{{ exp.fecha_primera_atencion|date:"d/m/Y" }}</td>
+          <td>
+            <a href="{% url 'expedientes:detalle' exp.id_expediente %}" class="btn btn-sm btn-outline-primary">Ver expediente</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No se encontraron expedientes con esos criterios.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Enfocar primer campo del buscador
+  document.addEventListener('DOMContentLoaded', function(){
+    const f = document.getElementById('form-busqueda');
+    if(f) f.querySelector('input').focus();
+  });
+</script>
+{% endblock %}
