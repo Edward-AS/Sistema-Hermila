@@ -1,12 +1,14 @@
 """URLs del módulo usuarios (Seguridad, Autenticación y Roles)."""
 
 from django.urls import path
-
+from django.views.generic import RedirectView
 from . import views
 
 app_name = "usuarios"
 
 urlpatterns = [
+    # Ruta vacía
+    path("", RedirectView.as_view(pattern_name="usuarios:dashboard", permanent=False)),
     # Autenticación (RF-19)
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
