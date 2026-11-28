@@ -7,24 +7,43 @@ esta tabla.
 """
 import hashlib
 
-from django.contrib.auth.models import AbstractBaseUser
+from django.contrib.auth.models import AbstractBaseUser, update_last_login
+from django.contrib.auth.signals import user_logged_in
 from django.db import models
 from django.utils import timezone
 
+# Desactiva la actualización automática de last_login al iniciar sesión,
+# ya que la tabla Usuario en MySQL controla la sesión con estado_sesion.
+user_logged_in.disconnect(update_last_login)
 
 class Usuario(AbstractBaseUser):
     """Superclase de usuario con atributo discriminador tipo_area (RF-18, RF-19).
 
     Mapeo 1:1 con la tabla Usuario del esquema físico (sistema_hermila.sql).
     """
+    last_login = None # Indica a Django que ignore la columna last_login en SQL
 
     id_usuario = models.AutoField(primary_key=True)
     nombre_empleado = models.CharField(max_length=150)
     email = models.CharField(max_length=150, unique=True)
     password = models.CharField(max_length=255)  # Almacena SHA2-256 hex
     tipo_area = models.CharField(max_length=40)
-    estado_cuenta = models.CharField(max_length=10, default="Activa")
-    estado_sesion = models.CharField(max_length=10, default="Inactiva")
+    estado_cuenta = models.CharField(
+        max_length=10, 
+        choices=[
+            ("Activa", "Activa"),
+            ("Inactica", "Inactiva"),
+        ],
+        default="Activa"
+    )
+    estado_sesion = models.CharField(
+        max_length=10, 
+        choices=[
+            ("Activa", "Activa"),
+            ("Inactica", "Inactiva"),
+        ],
+        default="Inactiva"
+    )
     fecha_hora_mod_estado = models.DateTimeField(default=timezone.now)
 
     # Identificador de acceso para Django (usuario/correo).

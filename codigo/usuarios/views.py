@@ -39,6 +39,8 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             auth_login(request, user)
+            user.estado_sesion = "Activa"
+            user.save(update_fields=["estado_sesion"])
             request.session["last_activity"] = timezone.now().isoformat()
             messages.success(request, f"Bienvenido/a, {user.nombre_empleado}.")
             return redirect("usuarios:dashboard")
@@ -65,6 +67,8 @@ def logout_view(request):
     if request.method == "POST":
         confirmar = request.POST.get("confirmar") == "1"
         if confirmar:
+            request.user.estado_sesion = "Inactiva"
+            request.user.save(update_fields=["estado_sesion"])
             auth_logout(request)
             messages.info(request, "Sesión cerrada correctamente.")
             return redirect("usuarios:login")

@@ -9,7 +9,7 @@
         <h5 class="mb-0"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</h5>
       </div>
       <div class="card-body text-center">
-        <p class="mb-4">¿Está seguro/a de que desea cerrar su sesión actual? Se le pedirá confirmación explícita antes de salir (RF-19, RN-43).</p>
+        <p class="mb-4">¿Está seguro/a de que desea cerrar su sesión actual? Se le pedirá confirmación explícita antes de salir.</p>
         <form method="post">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next }}">
