@@ -2,50 +2,54 @@
 {% block title %}Cuenta de personal · Hermila{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6 col-lg-5">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-person-gear me-2"></i>{{ accion }} cuenta</h5>
-        <a href="{% url 'usuarios:cuentas_list' %}" class="btn btn-outline-secondary btn-sm">Volver</a>
-      </div>
-      <div class="card-body">
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {{ form.non_field_errors }}
-          <div class="mb-3">
-            <label class="form-label-hermila">Nombre completo del empleado</label>
-            {{ form.nombre_empleado }}
-            {{ form.nombre_empleado.errors }}
-          </div>
-          <div class="mb-3">
-            <label class="form-label-hermila">Correo de acceso</label>
-            {{ form.email }}
-            {{ form.email.errors }}
-          </div>
-          <div class="mb-3">
-            <label class="form-label-hermila">Contraseña</label>
-            {{ form.password }}
-            <div class="form-text">Déjelo en blanco para mantener la contraseña actual.</div>
-            {{ form.password.errors }}
-          </div>
-          <div class="mb-3">
-            <label class="form-label-hermila">Rol / Área</label>
-            {{ form.tipo_area }}
-            {{ form.tipo_area.errors }}
-          </div>
-          <div class="mb-3">
-            <label class="form-label-hermila">Estado de la cuenta</label>
-            {{ form.estado_cuenta }}
-            {{ form.estado_cuenta.errors }}
-          </div>
-          <div class="d-grid gap-2 mt-4">
-            <button type="submit" class="btn btn-primario-hermila w-100 py-2">{{ accion }}</button>
-            <a href="{% url 'usuarios:cuentas_list' %}" class="btn btn-outline-secondary w-100 py-2">Cancelar</a>
-          </div>
-        </form>
-      </div>
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>{{ accion }} cuenta</h2>
+      <p class="subtitulo">Gestión de cuentas y roles del personal (RF-18).</p>
     </div>
+    <a href="{% url 'usuarios:cuentas_list' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver a cuentas
+    </a>
+  </div>
+</div>
+
+<div class="seccion" style="max-width: 520px; margin: 0 auto;">
+  <div class="seccion-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="form-group">
+        <label class="form-label-hermila">Nombre completo del empleado</label>
+        {{ form.nombre_empleado }}
+        {{ form.nombre_empleado.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Correo de acceso</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Contraseña</label>
+        {{ form.password }}
+        <p class="form-note">Déjelo en blanco para mantener la contraseña actual.</p>
+        {{ form.password.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Rol / Área</label>
+        {{ form.tipo_area }}
+        {{ form.tipo_area.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Estado de la cuenta</label>
+        {{ form.estado_cuenta }}
+        {{ form.estado_cuenta.errors }}
+      </div>
+      <div class="d-grid gap-2" style="margin-top: 1.5rem;">
+        <button type="submit" class="btn-primario-hermila">{{ accion }}</button>
+        <a href="{% url 'usuarios:cuentas_list' %}" class="btn-secundario">Cancelar</a>
+      </div>
+    </form>
   </div>
 </div>
 {% endblock %}

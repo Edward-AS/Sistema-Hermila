@@ -2,112 +2,114 @@
 {% block title %}Dashboard · Hermila{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h5 mb-0" style="color:#4A2565;">
-    <i class="bi bi-house-door me-2"></i> Buen día, {{ usuario_sesion.nombre_empleado }}
-  </h2>
-  <span class="badge bg-primary">{{ area_sesion }}</span>
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Buen día, {{ usuario_sesion.nombre_empleado }}</h2>
+      <p class="subtitulo">Panel de alertas. {{ area_sesion }} consulta los casos y los canaliza al área responsable.</p>
+    </div>
+    <a href="{% url 'expedientes:nuevo' %}" class="btn-primario-hermila">
+      <i class="bi bi-plus-lg"></i> Registrar nuevo caso
+    </a>
+  </div>
 </div>
 
 <!-- Tarjetas de indicadores -->
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Alertas de riesgo</div>
-      <div class="numero" style="color:#dc3545;">{{ alertas_activas|default:0 }}</div>
-    </div>
+<div class="row-indicadores">
+  <div class="card-indicador">
+    <div class="numero">{{ alertas_activas|default:0 }}</div>
+    <div class="etiqueta">Alertas de riesgo</div>
   </div>
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Casos inactivos ≥ 30 días</div>
-      <div class="numero" style="color:#fd7e14;">{{ casos_inactivos|default:0 }}</div>
-    </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_inactivos|default:0 }}</div>
+    <div class="etiqueta">Casos inactivos</div>
   </div>
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Expedientes activos</div>
-      <div class="numero" style="color:#5B2C6F;">{{ expedientes_activos|default:0 }}</div>
-    </div>
+  <div class="card-indicador">
+    <div class="numero">{{ expedientes_activos|default:0 }}</div>
+    <div class="etiqueta">Expedientes activos</div>
   </div>
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Instrucciones pendientes</div>
-      <div class="numero" style="color:#4A2565;">{{ instrucciones_pendientes|default:0 }}</div>
-    </div>
+  <div class="card-indicador">
+    <div class="numero">{{ instrucciones_pendientes|default:0 }}</div>
+    <div class="etiqueta">Instrucciones pendientes</div>
   </div>
 </div>
 
-<div class="row g-3">
-  <!-- Columna izquierda: lista priorizada de alertas -->
-  <div class="col-lg-8">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-exclamation-triangle me-2"></i>Alertas activas</h5>
-        <span class="badge bg-dark">Prioridad: Alto → Medio → Pendiente</span>
-      </div>
-      <div class="table-responsive">
-        <table class="table table-hermila align-middle mb-0">
-          <thead>
-            <tr>
-              <th style="width:10%">Folio</th>
-              <th>Mujer</th>
-              <th style="width:16%">Tipo de alerta</th>
-              <th style="width:14%">Riesgo</th>
-              <th style="width:16%">Generación</th>
-              <th style="width:20%">Acción</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for alerta in alertas %}
-            <tr>
-              <td><strong>#{{ alerta.id_expediente }}</strong></td>
-              <td>{{ alerta.nombre_mujer|default:"—" }}</td>
-              <td>
-                <span class="badge {% if alerta.tipo_alerta == 'Riesgo elevado' %}badge-riesgo-alto{% else %}badge-riesgo-medio{% endif %}">
-                  {{ alerta.tipo_alerta }}
-                </span>
-              </td>
-              <td>
-                <span class="badge {% if alerta.nivel_riesgo == 'Alto' %}badge-riesgo-alto
-                  {% elif alerta.nivel_riesgo == 'Medio' %}badge-riesgo-medio{% else %}badge-riesgo-bajo{% endif %}">
-                  {{ alerta.nivel_riesgo|default:"—" }}
-                </span>
-              </td>
-              <td>{{ alerta.fecha_generacion|default:"—" }}</td>
-              <td>
-                <a href="{% url 'expedientes:detalle' alerta.id_expediente %}" class="btn btn-sm btn-outline-primary">Abrir expediente</a>
-                {% if area_sesion != 'Recepción' %}
-                  <button class="btn btn-sm btn-warning" onclick="abrirConfirmacion([{campo:'Alerta', antes:'Activa', despues:'Atendida/Resuelta'}], function(){ alert('Alerta resuelta (RF-17).'); })">Revalorar / Atender</button>
-                {% endif %}
-              </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="6" class="text-center text-muted py-3">No hay alertas activas.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+<div class="row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+  <!-- Columna izquierda: Alertas activas -->
+  <div class="seccion">
+    <div class="seccion-header">
+      <h5>Alertas activas</h5>
+      <a href="{% url 'expedientes:lista' %}" class="btn-alerta">Ver todos</a>
+    </div>
+    <div class="seccion-body">
+      {% if alertas %}
+        {% for alerta in alertas %}
+        <div class="alerta-item">
+          <div class="alerta-barra {% if alerta.tipo_alerta == 'Riesgo elevado' %}alto{% elif alerta.tipo_alerta == 'Caso pendiente de atención' %}medio{% else %}inactivo{% endif %}"></div>
+          <div class="alerta-info">
+            <div class="alerta-titulo">
+              <span class="alerta-folio">#{{ alerta.id_expediente }} · {{ alerta.nombre_mujer|default:"—" }}</span>
+              <span class="alerta-tipo {% if alerta.tipo_alerta == 'Riesgo elevado' %}riesgo-alto{% elif alerta.tipo_alerta == 'Caso pendiente de atención' %}pendiente{% else %}inactividad{% endif %}">
+                {{ alerta.tipo_alerta }}
+              </span>
+            </div>
+            <div class="alerta-descripcion">{{ alerta.motivo|default:"Sin descripción"|truncatechars:90 }}</div>
+            <span class="alerta-riesgo {% if alerta.nivel_riesgo == 'Alto' %}alto{% elif alerta.nivel_riesgo == 'Medio' %}medio{% else %}inactivo{% endif %}">
+              {{ alerta.nivel_riesgo|default:"—" }}
+            </span>
+          </div>
+          <div class="alerta-acciones">
+            <a href="{% url 'expedientes:detalle' alerta.id_expediente %}" class="btn-alerta">Abrir expediente</a>
+            {% if area_sesion != 'Recepción' %}
+              {% if alerta.tipo_alerta == 'Riesgo elevado' %}
+                <button class="btn-alerta primary" onclick="abrirConfirmacion([{campo:'Alerta #{{ alerta.id_expediente }}', antes:'Activa', despues:'Atendida/Resuelta'}], function(){ alert('Alerta revalorizada (RF-17).'); })">Revalorar</button>
+              {% else %}
+                <button class="btn-alerta primary" onclick="abrirConfirmacion([{campo:'Alerta #{{ alerta.id_expediente }}', antes:'Pendiente', despues:'Atendida/Resuelta'}], function(){ alert('Alerta atendida (RF-17).'); })">Atender</button>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="alerta-item" style="background: transparent; border: none; padding: 2rem 1rem; text-align: center;">
+          <i class="bi bi-check-circle" style="font-size: 2rem; color: var(--hermila-success);"></i>
+          <p class="mt-2 text-muted" style="margin: 0;">No hay alertas activas.</p>
+        </div>
+      {% endif %}
     </div>
   </div>
 
   <!-- Columna derecha: Instrucciones de Dirección -->
-  <div class="col-lg-4">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-building me-2"></i>Instrucciones de Dirección</h5>
-      </div>
-      <div class="card-body">
-        {% if es_direccion %}
-          <p class="small text-muted">Desde este panel puede registrar instrucciones, asignar recursos y autorizar cierres excepcionales (RF-11).</p>
-          <a href="#" class="btn btn-primario-hermila w-100 mb-2">Nueva instrucción o recurso</a>
-        {% else %}
-          <p class="small text-muted">Las instrucciones emitidas por Dirección para su área aparecen aquí.</p>
-          <div class="alert alert-info border-0 bg-light text-dark small">
-            Sin instrucciones pendientes para su área.
+  <div class="seccion">
+    <div class="seccion-header">
+      <h5>Instrucciones de Dirección</h5>
+    </div>
+    <div class="seccion-body">
+      {% if instrucciones %}
+        {% for inst in instrucciones %}
+        <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--hermila-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span class="alerta-tipo" style="background: var(--hermila-purple-light); color: var(--hermila-purple-dark); font-size: 0.75rem;">
+              Instrucción · {{ inst.fecha|default:"12/11/2026" }}
+            </span>
           </div>
-        {% endif %}
-      </div>
+          <div style="font-size: 0.9rem; color: var(--hermila-text); margin-bottom: 0.5rem;">{{ inst.descripcion|default:"Sin descripción" }}</div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.8rem; color: var(--hermila-muted);">{{ inst.area|default:"Trabajo Social" }} · Exp. {{ inst.expediente|default:"000270" }}</span>
+          </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 1.5rem;">
+          <p class="text-muted" style="margin: 0; font-size: 0.9rem;">Sin instrucciones pendientes.</p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align: center; padding: 1.5rem;">
+          <p class="text-muted" style="margin: 0; font-size: 0.9rem;">Sin instrucciones pendientes.</p>
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>
+
 {% endblock %}

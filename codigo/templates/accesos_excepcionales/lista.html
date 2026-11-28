@@ -2,78 +2,82 @@
 {% block title %}Accesos excepcionales · Hermila{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-key me-2"></i>Accesos excepcionales (RF-15)</h2>
-  <a href="{% url 'usuarios:dashboard' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Accesos excepcionales</h2>
+      <p class="subtitulo">Solicitud, autorización y revocación de acceso temporal de solo lectura (RF-15).</p>
+    </div>
+    <a href="{% url 'usuarios:dashboard' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver al inicio
+    </a>
+  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-6">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-clock me-2"></i>Pendientes</h5>
-      </div>
-      <div class="table-responsive">
-        <table class="table table-hermila align-middle">
-          <thead>
-            <tr><th>Solicitante / Área</th><th>Expediente</th><th>Info solicitada</th><th>Fecha</th><th>Estado</th></tr>
-          </thead>
-          <tbody>
-            {% for s in solicitudes_pendientes %}
-            <tr>
-              <td>{{ s.id_usuario.nombre_empleado }}<br><small class="text-muted">{{ s.id_usuario.tipo_area }}</small></td>
-              <td>#{{ s.id_expediente }}</td>
-              <td>{{ s.info_solicitada }}</td>
-              <td>{{ s.fecha_hora_solicitud|date:"d/m/Y H:i" }}</td>
-              <td><span class="badge bg-warning text-dark">Pendiente</span></td>
-              <td>
-                {% if es_direccion %}
-                  <button class="btn btn-sm btn-success" onclick="abrirConfirmacion([{campo:'Acceso', antes:'Pendiente', despues:'Aprobada'}], function(){ alert('Acceso aprobado (RF-15).'); })">Autorizar</button>
-                  <button class="btn btn-sm btn-danger" onclick="abrirConfirmacion([{campo:'Acceso', antes:'Pendiente', despues:'Rechazada'}], function(){ alert('Acceso rechazado (RF-15).'); })">Rechazar</button>
-                {% else %}
-                  <span class="badge bg-secondary text-white">Espera resolución</span>
-                {% endif %}
-              </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="6" class="text-center text-muted py-3">Sin solicitudes pendientes.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+<div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+  <!-- Pendientes -->
+  <div class="seccion">
+    <div class="seccion-header">
+      <h5>Pendientes</h5>
+    </div>
+    <div class="seccion-body" style="padding: 0;">
+      <table class="table-hermila">
+        <thead>
+          <tr><th style="width:26%">Solicitante / Área</th><th style="width:14%">Expediente</th><th>Info solicitada</th><th style="width:16%">Fecha</th><th style="width:20%">Acción</th></tr>
+        </thead>
+        <tbody>
+          {% for s in solicitudes_pendientes %}
+          <tr>
+            <td>{{ s.id_usuario.nombre_empleado }}<br><small class="text-muted">{{ s.id_usuario.tipo_area }}</small></td>
+            <td>#{{ s.id_expediente }}</td>
+            <td>{{ s.info_solicitada }}</td>
+            <td>{{ s.fecha_hora_solicitud|date:"d/m/Y H:i" }}</td>
+            <td>
+              {% if es_direccion %}
+                <button class="btn-alerta primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="abrirConfirmacion([{campo:'Acceso #{{ s.no_solicitud }}', antes:'Pendiente', despues:'Aprobada'}], function(){ alert('Acceso aprobado (RF-15).'); })">Autorizar</button>
+                <button class="btn-alerta" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="abrirConfirmacion([{campo:'Acceso #{{ s.no_solicitud }}', antes:'Pendiente', despues:'Rechazada'}], function(){ alert('Acceso rechazado (RF-15).'); })">Rechazar</button>
+              {% else %}
+                <span class="badge" style="background: #E5E7EB; color: #6B7280; font-size: 0.8rem;">Espera resolución</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--hermila-muted);">Sin solicitudes pendientes.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <div class="col-lg-6">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-clock-history me-2"></i>Resueltas</h5>
-      </div>
-      <div class="table-responsive">
-        <table class="table table-hermila align-middle">
-          <thead>
-            <tr><th>Solicitante</th><th>Decisión</th><th>Dirección evaluó</th><th>Vigencia</th></tr>
-          </thead>
-          <tbody>
-            {% for s in solicitudes_resueltas %}
-            <tr>
-              <td>{{ s.id_usuario.nombre_empleado }}</td>
-              <td><span class="badge {% if s.estado == 'Aprobada' %}bg-success{% else %}bg-danger{% endif %}">{{ s.estado }}</span></td>
-              <td>{{ s.id_usuario_direccion.nombre_empleado|default:"—" }}</td>
-              <td>{{ s.fecha_hora_fin_acceso|date:"d/m/Y H:i"|default:"—" }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="4" class="text-center text-muted py-3">Sin solicitudes resueltas.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+  <!-- Resueltas -->
+  <div class="seccion">
+    <div class="seccion-header">
+      <h5>Resueltas</h5>
+    </div>
+    <div class="seccion-body" style="padding: 0;">
+      <table class="table-hermila">
+        <thead>
+          <tr><th style="width:26%">Solicitante</th><th style="width:18%">Decisión</th><th style="width:26%">Dirección evaluó</th><th style="width:30%">Vigencia</th></tr>
+        </thead>
+        <tbody>
+          {% for s in solicitudes_resueltas %}
+          <tr>
+            <td>{{ s.id_usuario.nombre_empleado }}</td>
+            <td><span class="badge {% if s.estado == 'Aprobada' %}bg-success{% else %}bg-danger{% endif %}" style="font-size: 0.8rem;">{{ s.estado }}</span></td>
+            <td>{{ s.id_usuario_direccion.nombre_empleado|default:"—" }}</td>
+            <td>{{ s.fecha_hora_fin_acceso|date:"d/m/Y H:i"|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--hermila-muted);">Sin solicitudes resueltas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
 
 {% if not es_direccion %}
-<div class="alert alert-info border-0 mt-3">
+<div class="alert alert-info border-0 mt-3" style="border-radius: 10px;">
   <i class="bi bi-info-circle me-1"></i>
   <strong>Nota (RF-15):</strong> como personal operativo, solo puede ver el estado de sus propias solicitudes. Los botones de autorización/rechazo son exclusivos de Dirección. El acceso excepcional es temporal, de solo lectura y se revoca automáticamente al vencer el plazo (RN-33).
 </div>

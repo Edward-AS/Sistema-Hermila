@@ -2,152 +2,143 @@
 {% block title %}Registro de nuevo caso · Hermila{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-person-plus me-2"></i>Registro de nuevo caso</h2>
-  <a href="{% url 'expedientes:lista' %}" class="btn btn-outline-secondary btn-sm">Volver a búsqueda</a>
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Registro de nuevo caso</h2>
+      <p class="subtitulo">Primer contacto. Capture los seis datos obligatorios; el resto puede completarse después.</p>
+    </div>
+    <a href="{% url 'expedientes:lista' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Buscar expedientes
+    </a>
+  </div>
 </div>
 
-<div class="row g-3">
-  <!-- Formulario de registro inicial (RF-01) -->
-  <div class="col-lg-8">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h5 class="mb-0" style="color:#4A2565;">Datos de primer contacto (6 campos obligatorios)</h5>
+<div style="display: grid; grid-template-columns: 2.6fr 1fr; gap: 1.5rem; align-items: start;">
+  <!-- Formulario principal -->
+  <div>
+    <div class="seccion">
+      <div class="seccion-header">
+        <h5>Identificación y primer contacto</h5>
       </div>
-      <div class="card-body">
+      <div class="seccion-body">
         <form method="post" id="form-nuevo-caso" novalidate>
           {% csrf_token %}
-          <div class="row g-3">
-            <!-- Mujer -->
-            <div class="col-md-6">
-              <label class="form-label-hermila">Nombre completo de la mujer <span class="text-danger">*</span></label>
-              <input type="text" name="nombre_completo" class="form-control" required placeholder="Nombre completo">
+          <div class="form-grid">
+            <div class="campo-texto-area">
+              <label class="form-label-hermila">Nombre completo <span class="req">*</span></label>
+              <input type="text" name="nombre_completo" class="form-control-hermila" required placeholder="Ej. Ana María Torres">
             </div>
-            <div class="col-md-4">
-              <label class="form-label-hermila">Fecha de primera atención <span class="text-danger">*</span></label>
-              <input type="date" name="fecha_primera_atencion" class="form-control" required value="{{ fecha_hoy|date:'Y-m-d' }}">
+            <div style="grid-column: span 2;">
+              <label class="form-label-hermila">Fecha de primera atención <span class="req">*</span></label>
+              <input type="date" name="fecha_primera_atencion" class="form-control-hermila" required value="{{ fecha_hoy|date:'Y-m-d' }}">
             </div>
-            <div class="col-md-2">
-              <label class="form-label-hermila">CURP</label>
-              <input type="text" name="curp" class="form-control" placeholder="CURP (opcional)">
-              <div class="form-text">Campo secundario, opcional al inicio (RN-02).</div>
+            <div>
+              <label class="form-label-hermila">Teléfono (opcional)</label>
+              <input type="text" name="telefono" class="form-control-hermila" placeholder="10 dígitos">
             </div>
-            <div class="col-md-4">
-              <label class="form-label-hermila">Teléfono</label>
-              <input type="text" name="telefono" class="form-control" placeholder="Teléfono (opcional)">
-              <div class="form-text">Campo secundario, opcional al inicio (RN-02).</div>
+            <div>
+              <label class="form-label-hermila">Edad (opcional)</label>
+              <input type="text" name="edad" class="form-control-hermila" placeholder="p. ej. 34">
             </div>
-            <div class="col-md-6">
-              <label class="form-label-hermila">Domicilio</label>
-              <input type="text" name="domicilio" class="form-control" placeholder="Domicilio (opcional)">
-              <div class="form-text">Campo secundario, opcional al inicio (RN-02).</div>
+            <div>
+              <label class="form-label-hermila">Colonia (opcional)</label>
+              <input type="text" name="colonia" class="form-control-hermila" placeholder="p. ej. Centro">
             </div>
-            <div class="col-md-6">
-              <label class="form-label-hermila">Motivo general de ayuda <span class="text-danger">*</span></label>
-              <textarea name="motivo_ayuda" class="form-control" required rows="2" placeholder="Razón principal por la que acude"></textarea>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label-hermila">Tipo de violencia inicial <span class="text-danger">*</span></label>
-              <select name="tipo_violencia" class="form-control catalogo-cerrado" required data-catalogo-adicional="tipo_violencia">
-                <option value="">Seleccione</option>
-                <option value="Psicológica">Psicológica</option>
-                <option value="Física">Física</option>
-                <option value="Sexual">Sexual</option>
-                <option value="Económica">Económica</option>
-                <option value="Patrimonial">Patrimonial</option>
-                <option value="Otro">Otro</option>
-                <option value="No especificado / Por determinar">No especificado / Por determinar</option>
-              </select>
-            </div>
-            <div class="col-md-4 campo-adicional-condicional" id="tipo_violencia_adicional">
-              <label class="form-label-hermila">Información adicional (obligatorio si eligió "Otro")</label>
-              <input type="text" name="info_adicional_violencia" class="form-control" placeholder="Especifique el tipo de violencia">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label-hermila">Valoración inicial de riesgo <span class="text-danger">*</span></label>
-              <select name="riesgo_inicial" class="form-control catalogo-cerrado" required>
-                <option value="">Seleccione</option>
-                <option value="Bajo">Bajo</option>
-                <option value="Medio">Medio</option>
-                <option value="Alto">Alto</option>
-                <option value="No valorado / Por determinar">No valorado / Por determinar</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label-hermila">Persona que realiza el registro <span class="text-danger">*</span></label>
-              <input type="text" name="registrado_por" class="form-control" required value="{{ usuario_sesion.nombre_empleado }}" readonly>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label-hermila">Motivos de riesgo inicial</label>
-              <textarea name="motivos_riesgo_inicial" class="form-control" rows="2" placeholder="Justificación del nivel de riesgo"></textarea>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label-hermila">Descripción de sucesos</label>
-              <textarea name="descripcion_sucesos" class="form-control" rows="2" placeholder="Descripción breve de los hechos"></textarea>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label-hermila">Inicio de la agresión</label>
-              <input type="text" name="inicio_agresion" class="form-control" placeholder="Ej: hace 8 meses">
+            <div class="campo-texto-area">
+              <label class="form-label-hermila">Persona que registra <span class="req">*</span></label>
+              <input type="text" name="registrado_por" class="form-control-hermila" required value="{{ usuario_sesion.nombre_empleado }} - {{ area_sesion }} (desde la cuenta activa)" readonly>
+              <p class="form-note">El sistema registra automáticamente a la persona responsable.</p>
             </div>
           </div>
 
-          <div class="d-grid gap-2 mt-4">
-            <button type="submit" class="btn btn-primario-hermila py-2">Guardar nuevo expediente</button>
-            <button type="reset" class="btn btn-outline-secondary py-2">Limpiar</button>
+          <hr style="border: none; border-top: 1px solid var(--hermila-border); margin: 1.5rem 0;">
+
+          <div class="seccion-header" style="padding-top: 0;">
+            <h5>Motivo y valoración inicial</h5>
+          </div>
+          <div class="seccion-body" style="padding-top: 0;">
+            <div class="form-grid">
+              <div class="campo-texto-area">
+                <label class="form-label-hermila">Motivo general de ayuda <span class="req">*</span></label>
+                <textarea name="motivo_ayuda" class="form-control-hermila" required rows="3" placeholder="Describa el motivo general de ayuda..."></textarea>
+              </div>
+              <div class="campo-texto-area">
+                <label class="form-label-hermila">Tipo de violencia inicial <span class="req">*</span></label>
+                <div class="tags-container">
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Psicológica"> Psicológica</label>
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Física"> Física</label>
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Sexual"> Sexual</label>
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Económica"> Económica</label>
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Patrimonial"> Patrimonial</label>
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Otro"> Otro</label>
+                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="No especificado / Por determinar"> No especificado / Por determinar</label>
+                </div>
+                <p class="form-note">Seleccione al menos una opción. "No especificado / Por determinar" es excluyente.</p>
+              </div>
+            </div>
+
+            <div style="margin-top: 1rem;">
+              <label class="form-label-hermila">Valoración inicial de riesgo <span class="req">*</span></label>
+              <div class="riesgo-options">
+                <button type="button" class="btn-riesgo" data-valor="Bajo">Bajo</button>
+                <button type="button" class="btn-riesgo active" data-valor="Medio">Medio</button>
+                <button type="button" class="btn-riesgo" data-valor="Alto">Alto</button>
+              </div>
+              <input type="hidden" name="riesgo_inicial" value="Medio" id="riesgo-inicial-input">
+              <p class="form-note">Seleccione el nivel de riesgo inicial.</p>
+            </div>
+
+            <div style="margin-top: 1rem; grid-column: 1 / -1;">
+              <label class="form-label-hermila">Área de primera atención (opcional)</label>
+              <select name="area_primera_atencion" class="form-control-hermila">
+                <option value="">Seleccione un área...</option>
+                <option>Trabajo Social</option>
+                <option>Psicología</option>
+                <option>Asesoría Jurídica</option>
+                <option>Personal de canalizaciones</option>
+                <option>Dirección</option>
+              </select>
+            </div>
+
+            <div class="d-grid" style="margin-top: 2rem; grid-template-columns: 1fr auto;">
+              <button type="submit" class="btn-primario-hermila">Registrar caso</button>
+              <button type="reset" class="btn-secundario">Cancelar</button>
+            </div>
           </div>
         </form>
-
-        <div class="alert alert-info border-0 mt-4">
-          <i class="bi bi-info-circle me-1"></i>
-          <strong>Reglas:</strong> Los 6 campos con <span class="text-danger">*</span> son obligatorios (RN-01). Los campos secundarios (CURP, domicilio, teléfono) pueden quedarse vacíos (RN-02). Al guardar, el sistema verifica expedientes previos (RF-03) y asigna un folio único y consecutivo (RF-08).
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- Panel: Posibles expedientes previos (RF-03) -->
-  <div class="col-lg-4">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-warning text-dark">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-triangle-exclamation me-2"></i>Posibles expedientes previos</h5>
-      </div>
-      <div class="card-body">
-        <p class="small text-muted">El sistema verificará coincidencias por nombre antes de guardar (RF-03 / RN-05).</p>
-        <div id="panel-duplicados" class="d-none">
-          <div class="alert alert-warning border-0 p-2 mb-2">
-            <strong>Posible duplicado detectado.</strong> Revise si corresponde al mismo expediente existente.
-          </div>
-          <div class="d-grid gap-2">
-            <button class="btn btn-outline-primary btn-sm">Continuar con caso nuevo</button>
-            <button class="btn btn-outline-secondary btn-sm">Ver expediente existente</button>
-          </div>
-        </div>
-        <div class="text-center text-muted py-3">
-          <i class="bi bi-search opacity-50"></i>
-          <p class="small">Escriba el nombre para verificar antecedentes.</p>
-        </div>
-      </div>
+  <!-- Panel derecho -->
+  <div class="panel-lateral">
+    <div class="panel-card">
+      <h6>Expedientes previos</h6>
+      <p>Al escribir el nombre, el sistema busca coincidencias para evitar duplicados. Recepción confirma.</p>
+      <span class="badge sin-coincidencias">Sin coincidencias</span>
+    </div>
+    <div class="panel-card">
+      <h6>Folio del expediente</h6>
+      <p>Se genera automáticamente al guardar el caso y se muestra en la confirmación.</p>
     </div>
   </div>
 </div>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  // Detección de duplicados al escribir nombre (RF-03) - placeholder backend
-  document.addEventListener('DOMContentLoaded', function(){
-    const nombre = document.querySelector('input[name="nombre_completo"]');
-    const panel = document.getElementById('panel-duplicados');
-    if(nombre && panel){
-      nombre.addEventListener('input', function(){
-        if(this.value.length > 5){
-          // Aquí se consultaría al backend para buscar coincidencias
-          // panel.classList.remove('d-none');
-        } else {
-          panel.classList.add('d-none');
-        }
+  document.addEventListener('DOMContentLoaded', function () {
+    const radios = document.querySelectorAll('.btn-riesgo');
+    const input = document.getElementById('riesgo-inicial-input');
+    radios.forEach(r => {
+      r.addEventListener('click', function () {
+        radios.forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+        input.value = this.dataset.valor;
       });
-    }
+    });
   });
 </script>
 {% endblock %}

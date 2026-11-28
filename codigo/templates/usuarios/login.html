@@ -1,63 +1,133 @@
-{% extends 'base.html' %}
 {% load static %}
-{% block title %}Iniciar sesión · Hermila{% endblock %}
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · Hermila</title>
+  <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/hermila.css' %}">
+  <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap-icons.min.css' %}">
+  <style>
+    body { margin: 0; background: var(--hermila-bg); }
+    .login-shell { display: flex; height: 100vh; overflow: hidden; }
+    .login-panel {
+      flex: 1;
+      background: var(--hermila-purple-dark);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3rem;
+      position: relative;
+    }
+    .login-logo { font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2rem; }
+    .login-logo i { font-size: 1.75rem; }
+    .login-instituto { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; margin-bottom: 1.5rem; }
+    .login-titulo { font-size: 2.4rem; font-weight: 800; line-height: 1.05; margin: 0 0 1rem 0; }
+    .login-subtitulo { font-size: 1rem; line-height: 1.5; opacity: 0.95; margin: 0 0 2rem 0; }
+    .login-footer { font-size: 0.78rem; opacity: 0.85; line-height: 1.5; }
+    .login-form-panel { flex: 1; background: #F2F3F6; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .login-card { background: #fff; border-radius: 16px; padding: 2.5rem 2rem; width: 100%; max-width: 420px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .login-card h2 { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.5rem 0; color: var(--hermila-text); }
+    .login-card .subtitulo { color: var(--hermila-muted); font-size: 0.95rem; margin-bottom: 1.75rem; }
+    .form-group { margin-bottom: 1.15rem; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--hermila-text); margin-bottom: 0.4rem; }
+    .form-group label span.req { color: var(--hermila-danger); margin-left: 0.2rem; }
+    .form-control-custom {
+      width: 100%; padding: 0.7rem 1rem; border: 1px solid var(--hermila-border); border-radius: 10px;
+      font-size: 0.95rem; background: #fff; box-sizing: border-box;
+    }
+    .form-control-custom:focus { outline: none; border-color: var(--hermila-purple-dark); box-shadow: 0 0 0 3px var(--hermila-purple-light); }
+    .input-group-pass { position: relative; display: flex; align-items: center; }
+    .btn-mostrar {
+      position: absolute; right: 0.6rem; background: none; border: none;
+      color: var(--hermila-muted); font-size: 0.8rem; cursor: pointer; padding: 0.2rem;
+    }
+    .btn-mostrar:hover { color: var(--hermila-purple-dark); }
+    .btn-ingresar {
+      width: 100%; background: var(--hermila-purple-dark); color: #fff; border: none;
+      padding: 0.75rem; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 0.25rem;
+    }
+    .btn-ingresar:hover { background: var(--hermila-purple); }
+    .olvidado { text-align: center; margin-top: 1.25rem; }
+    .olvidado a { color: var(--hermila-muted); text-decoration: underline; font-size: 0.88rem; }
+    .olvidado a:hover { color: var(--hermila-purple-dark); }
+    @media (max-width: 768px) {
+      .login-panel { display: none; }
+      .login-card { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
 
-{% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 56px);">
-  <div class="col-md-6 col-lg-4">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-transparent border-0 py-3 text-center">
-        <span class="badge bg-primary bg-gradient px-3 py-2" style="background-color:#4A2565!important;">
-          <i class="bi bi-shield-lock me-1"></i> Acceso restringido
-        </span>
+  <div class="login-shell">
+    <!-- Panel izquierdo morado -->
+    <div class="login-panel">
+      <div>
+        <div class="login-logo"><i class="bi bi-shield-check"></i> Hermila</div>
+        <div class="login-instituto">Instituto Municipal de la Mujer</div>
+        <h1 class="login-titulo">Sistema de registro,<br>seguimiento y protección<br>de expedientes</h1>
+        <p class="login-subtitulo">Un expediente único por usuaria, con el historial de cada área y la información sensible protegida según su función.</p>
       </div>
-      <div class="card-body p-4">
-        <h2 class="card-title text-center mb-3" style="color:#4A2565;">Iniciar sesión</h2>
-        <p class="text-center small text-muted mb-4">Sistema Hermila · Instituto Municipal de la Mujer</p>
+      <div class="login-footer">
+        Uso exclusivo del personal autorizado. Los módulos y datos visibles dependen del rol asignado a la cuenta.
+      </div>
+    </div>
+
+    <!-- Panel derecho formulario -->
+    <div class="login-form-panel">
+      <div class="login-card">
+        <h2>Iniciar sesión</h2>
+        <p class="subtitulo">Ingrese las credenciales asignadas por Dirección / Coordinación.</p>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
 
         <form method="post" novalidate>
           {% csrf_token %}
-          {{ form.non_field_errors }}
-          <div class="mb-3">
-            <label class="form-label-hermila">{{ form.username.label }}</label>
+          <div class="form-group">
+            <label>{{ form.username.label }} <span class="req">*</span></label>
             {{ form.username }}
             {{ form.username.errors }}
           </div>
-          <div class="mb-3 position-relative">
-            <label class="form-label-hermila">{{ form.password.label }}</label>
+          <div class="form-group input-group-pass">
+            <label>{{ form.password.label }} <span class="req">*</span></label>
             {{ form.password }}
+            <button type="button" class="btn-mostrar" id="btn-mostrar-pass">Mostrar</button>
             {{ form.password.errors }}
           </div>
-          <div class="d-grid mb-3">
-            <button type="submit" class="btn btn-primario-hermila w-100 py-2 fw-semibold">
-              Iniciar sesión
-            </button>
+          <div class="d-grid">
+            <button type="submit" class="btn-ingresar">Iniciar sesión</button>
           </div>
         </form>
 
-        <hr class="my-3">
-        <p class="small text-center text-muted mb-0">
-          ¿Olvidó su contraseña? <br>
-          Contacte al área de <strong>Dirección / Coordinación</strong> para restablecer su acceso.
-        </p>
-      </div>
-      <div class="card-footer bg-transparent border-0 text-center p-3">
-        <p class="small text-muted mb-0">
-          <i class="bi bi-info-circle me-1"></i>
-          Información confidencial. Uso exclusivo del personal autorizado del IMM.
-        </p>
+        <div class="olvidado">
+          <a href="#">¿Olvidó su contraseña?</a>
+        </div>
       </div>
     </div>
   </div>
-</div>
-{% endblock %}
 
-{% block extra_js %}
-<script>
-  // Enfocar el primer campo al cargar
-  document.addEventListener('DOMContentLoaded', function () {
-    const primerCampo = document.querySelector('input[name="username"], input[name="email"]');
-    if (primerCampo) primerCampo.focus();
-  });
-</script>
-{% endblock %}
+  <script>
+    // Toggle mostrar/ocultar contraseña
+    const btn = document.getElementById('btn-mostrar-pass');
+    const input = document.querySelector('input[name="password"]');
+    if (btn && input) {
+      let mostrando = false;
+      btn.addEventListener('click', () => {
+        mostrando = !mostrando;
+        input.type = mostrando ? 'text' : 'password';
+        btn.textContent = mostrando ? 'Ocultar' : 'Mostrar';
+      });
+    }
+    // Enfocar primer campo
+    document.addEventListener('DOMContentLoaded', () => {
+      const f = document.querySelector('input[name="username"], input[name="email"]');
+      if (f) f.focus();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,209 +1,567 @@
 /* ============================================================================
    Sistema Hermila — Estilos institucionales (IMM)
-   Colores: Morado oscuro #4A2565 / #5B2C6F, Lavanda #F3E8FF
-   Regla: los estilos aquí complementan Bootstrap 5; la lógica de negocio
-   (visibilidad por rol, confirmaciones, inactividad) se aplica en backend.
+   Diseño moderno basado en capturas de referencia.
+   Colores: Morado institucional #4A2565 / #5B2C6F, fondo muy claro #F2F3F6,
+   tarjetas blancas con sombra suave.
    ============================================================================ */
 
-/* Variables de color institucional */
 :root {
-  --hermila-purple-dark: #4A2565;
   --hermila-purple: #5B2C6F;
-  --hermila-lavender: #F3E8FF;
-  --hermila-bg: #F8F9FA;
+  --hermila-purple-dark: #4A2565;
+  --hermila-purple-light: rgba(91, 44, 101, 0.08);
+  --hermila-bg: #F2F3F6;
+  --hermila-card: #FFFFFF;
   --hermila-border: #E5E7EB;
+  --hermila-text: #1F2937;
+  --hermila-muted: #6B7280;
+  --hermila-success: #10B981;
+  --hermila-warning: #F59E0B;
+  --hermila-danger: #EF4444;
+
+  --riesgo-alto-bg: #FEE2E2;
+  --riesgo-alto-text: #B91C1C;
+  --riesgo-medio-bg: #FEF3C7;
+  --riesgo-medio-text: #92400E;
+  --inactividad-bg: #FEF3C7;
+  --inactividad-text: #92400E;
 }
 
-/* ===== Barra superior (Header) ===== */
+/* ===== Reset base ===== */
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--hermila-bg);
+  color: var(--hermila-text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+}
+
+/* ===== HEADER ===== */
 .header-hermila {
   background: var(--hermila-purple-dark);
   color: #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 .header-hermila .brand {
-  font-weight: 700;
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   color: #fff !important;
   text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
 }
-.header-hermila .brand:hover {
-  color: var(--hermila-lavender) !important;
+.header-hermila .brand img {
+  width: 32px;
+  height: 32px;
+}
+.header-hermila .user-area {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 .header-hermila .badge-rol {
-  background: var(--hermila-lavender);
-  color: var(--hermila-purple-dark);
-  font-weight: 600;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
   font-size: 0.85rem;
-  padding: 0.35rem 0.8rem;
-  border-radius: 20px;
+  font-weight: 600;
+}
+.header-hermila .nombre-usuario {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 .header-hermila .btn-salir {
   background: rgba(255,255,255,0.15);
   color: #fff;
-  border: 1px solid rgba(255,255,255,0.3);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 .header-hermila .btn-salir:hover {
   background: rgba(255,255,255,0.25);
   color: #fff;
 }
 
-/* ===== Menú lateral (Sidebar) ===== */
+/* ===== LAYOUT PRINCIPAL ====== */
+.app-shell {
+  display: flex;
+  height: calc(100vh - 64px);
+}
+.app-body {
+  display: flex;
+  flex: 1;
+}
+
+/* ===== SIDEBAR ===== */
 .sidebar-hermila {
-  width: 260px;
-  background: #fff;
+  width: 240px;
+  background: var(--hermila-card);
   border-right: 1px solid var(--hermila-border);
-  height: calc(100vh - 56px);
-  position: fixed;
-  top: 56px;
-  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-hermila .nav {
+  padding: 1.25rem 1rem;
+  flex: 1;
   overflow-y: auto;
-  z-index: 1000;
+}
+.sidebar-hermila .nav-item {
+  margin-bottom: 0.25rem;
 }
 .sidebar-hermila .nav-link {
-  color: #333;
-  padding: 0.75rem 1.25rem;
-  border-radius: 0;
-  margin: 0.15rem 0.5rem;
-  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  color: var(--hermila-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+  white-space: nowrap;
 }
 .sidebar-hermila .nav-link:hover {
-  background: var(--hermila-lavender);
+  background: var(--hermila-purple-light);
   color: var(--hermila-purple-dark);
+  border-color: rgba(91,44,101,0.15);
 }
 .sidebar-hermila .nav-link.active {
-  background: var(--hermila-lavender);
+  background: var(--hermila-purple-light);
   color: var(--hermila-purple-dark);
-  border-left: 4px solid var(--hermila-purple);
+  border-color: rgba(91,44,101,0.25);
 }
-.sidebar-hermila .nav-link .contador {
-  float: right;
-  background: var(--hermila-purple-dark);
-  color: #fff;
+.sidebar-hermila .nav-link i {
+  width: 1.15rem;
+  text-align: center;
+  font-size: 1rem;
+}
+.sidebar-hermila .nav-link .badge {
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 10px;
 }
 .sidebar-hermila .pie-confidencial {
   padding: 1rem;
-  font-size: 0.75rem;
-  color: #666;
+  font-size: 0.7rem;
+  color: var(--hermila-muted);
   border-top: 1px solid var(--hermila-border);
-  background: #fafafa;
+  line-height: 1.4;
 }
 
-/* ===== Contenido principal ===== */
+/* ===== CONTENIDO ===== */
 .main-content {
-  margin-left: 260px;
-  padding: 1.5rem;
-  min-height: calc(100vh - 56px);
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 2rem;
   background: var(--hermila-bg);
 }
+.page-header {
+  margin-bottom: 1.5rem;
+}
+.page-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--hermila-text);
+  margin: 0 0 0.25rem 0;
+  letter-spacing: -0.01em;
+}
+.page-header .subtitulo {
+  color: var(--hermila-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+.page-header .acciones {
+  display: flex;
+  gap: 0.5rem;
+}
 
-/* ===== Tarjetas de indicador ===== */
+/* ===== TARJETAS INDICADOR ===== */
+.row-indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
 .card-indicador {
-  background: #fff;
+  background: var(--hermila-card);
   border: 1px solid var(--hermila-border);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border-radius: 12px;
+  padding: 1.25rem 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 .card-indicador .numero {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 1.8rem;
+  font-weight: 800;
   color: var(--hermila-purple-dark);
+  line-height: 1;
 }
 .card-indicador .etiqueta {
-  font-size: 0.875rem;
-  color: #666;
+  font-size: 0.85rem;
+  color: var(--hermila-muted);
+  margin-top: 0.35rem;
 }
 
-/* ===== Badges de riesgo y estado ===== */
-.badge-riesgo-alto {
-  background: #dc3545; color: #fff; font-weight: 600;
+/* ===== SECCIONES ===== */
+.seccion {
+  background: var(--hermila-card);
+  border: 1px solid var(--hermila-border);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
 }
-.badge-riesgo-medio {
-  background: #fd7e14; color: #fff; font-weight: 600;
+.seccion .seccion-header {
+  background: #fff;
+  border-bottom: 1px solid var(--hermila-border);
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-.badge-riesgo-bajo {
-  background: #198754; color: #fff; font-weight: 600;
+.seccion h5 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--hermila-text);
 }
-.badge-estado-activo {
-  background: var(--hermila-purple); color: #fff;
-}
-.badge-estado-cerrado {
-  background: #6c757d; color: #fff;
+.seccion .seccion-body {
+  padding: 1.25rem;
 }
 
-/* ===== Bloque restringido (candado) ===== */
-.bloque-restringido {
-  background: #f8f9fa;
-  border: 2px dashed var(--hermila-border);
-  border-radius: 0.5rem;
-  padding: 1.5rem;
-  text-align: center;
-  color: #666;
+/* ===== ALERTAS ===== */
+.alerta-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--hermila-border);
 }
-.bloque-restringido .icono-candado {
-  font-size: 2.5rem;
+.alerta-item:last-child {
+  border-bottom: none;
+}
+.alerta-barra {
+  width: 4px;
+  border-radius: 0 8px 8px 0;
+}
+.alerta-barra.alto { background: var(--hermila-danger); }
+.alerta-barra.medio { background: var(--hermila-warning); }
+.alerta-barra.inactivo { background: var(--hermila-warning); }
+.alerta-info {
+  flex: 1;
+  min-width: 0;
+}
+.alerta-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.15rem;
+}
+.alerta-folio {
+  font-weight: 800;
   color: var(--hermila-purple-dark);
-  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
 }
-
-/* ===== Tablas ===== */
-.table-hermila th {
-  background: var(--hermila-bg);
-  color: var(--hermila-purple-dark);
-  font-weight: 600;
-  border-top: 2px solid var(--hermila-border);
+.alerta-tipo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  text-transform: uppercase;
 }
-.table-hermila td {
-  vertical-align: middle;
+.alerta-tipo.riesgo-alto { background: var(--riesgo-alto-bg); color: var(--riesgo-alto-text); }
+.alerta-tipo.pendiente { background: var(--riesgo-medio-bg); color: var(--riesgo-medio-text); }
+.alerta-tipo.inactividad { background: var(--inactividad-bg); color: var(--inactividad-text); }
+.alerta-descripcion {
+  font-size: 0.85rem;
+  color: var(--hermila-muted);
+  margin-bottom: 0.25rem;
 }
-
-/* ===== Formularios ===== */
-.form-label-hermila {
-  font-weight: 600;
-  color: var(--hermila-purple-dark);
-  font-size: 0.9rem;
+.alerta-riesgo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  text-transform: uppercase;
 }
-.campo-adicional-condicional {
-  display: none;
-  margin-top: 0.5rem;
+.alerta-riesgo.alto { background: var(--riesgo-alto-bg); color: var(--riesgo-alto-text); }
+.alerta-riesgo.medio { background: var(--riesgo-medio-bg); color: var(--riesgo-medio-text); }
+.alerta-acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
 }
-.campo-adicional-condicional.mostrar {
-  display: block;
+.btn-alerta {
+  font-size: 0.82rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--hermila-border);
+  background: #fff;
+  color: var(--hermila-text);
+  text-decoration: none;
+  cursor: pointer;
 }
-
-/* ===== Botones de acción ===== */
-.btn-primario-hermila {
+.btn-alerta:hover {
+  background: var(--hermila-purple-light);
+  border-color: rgba(91,44,101,0.2);
+}
+.btn-alerta.primary {
   background: var(--hermila-purple-dark);
   color: #fff;
   border: none;
 }
-.btn-primario-hermila:hover {
+.btn-alerta.primary:hover {
   background: var(--hermila-purple);
-  color: #fff;
 }
 
-/* ===== Toast/aviso de inactividad ===== */
+/* ===== BOTONES ===== */
+.btn-primario-hermila {
+  background: var(--hermila-purple-dark);
+  color: #fff;
+  border: none;
+  padding: 0.55rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  display: inline-block;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primario-hermila:hover {
+  background: var(--hermila-purple);
+}
+.btn-secundario {
+  background: #fff;
+  color: var(--hermila-text);
+  border: 1px solid var(--hermila-border);
+  padding: 0.55rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  display: inline-block;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-secundario:hover {
+  background: var(--hermila-bg);
+}
+
+/* ===== FORMULARIOS ===== */
+.form-label-hermila {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hermila-text);
+  margin-bottom: 0.4rem;
+}
+.form-label-hermila span.req {
+  color: var(--hermila-danger);
+}
+.form-control-hermila {
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--hermila-border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+.form-control-hermila:focus {
+  outline: none;
+  border-color: var(--hermila-purple-dark);
+  box-shadow: 0 0 0 3px var(--hermila-purple-light);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.campo-texto-area {
+  grid-column: 1 / -1;
+}
+.form-note {
+  font-size: 0.78rem;
+  color: var(--hermila-muted);
+  margin-top: 0.25rem;
+}
+
+/* Tags tipo de violencia */
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tag-violencia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--hermila-border);
+  border-radius: 20px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--hermila-text);
+  transition: all 0.15s;
+}
+.tag-violencia input {
+  margin: 0;
+}
+.tag-violencia:hover {
+  border-color: var(--hermila-purple-dark);
+}
+.tag-violencia.seleccionado {
+  background: var(--hermila-purple-dark);
+  color: #fff;
+  border-color: var(--hermila-purple-dark);
+}
+.tag-violencia.seleccionado:hover {
+  background: var(--hermila-purple);
+}
+
+/* Botones riesgo Bajo/Medio/Alto */
+.riesgo-options {
+  display: flex;
+  gap: 0.5rem;
+}
+.btn-riesgo {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--hermila-border);
+  border-radius: 20px;
+  background: #fff;
+  font-size: 0.88rem;
+  cursor: pointer;
+  color: var(--hermila-text);
+}
+.btn-riesgo.active {
+  background: var(--riesgo-medio-bg);
+  color: var(--riesgo-medio-text);
+  border-color: var(--riesgo-medio-text);
+}
+.btn-riesgo.active.alto {
+  background: var(--riesgo-alto-bg);
+  color: var(--riesgo-alto-text);
+  border-color: var(--riesgo-alto-text);
+}
+
+/* ===== PANELES LATERALES (registro caso) ===== */
+.panel-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.panel-card {
+  background: var(--hermila-card);
+  border: 1px solid var(--hermila-border);
+  border-radius: 12px;
+  padding: 1.15rem;
+}
+.panel-card h6 {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--hermila-text);
+}
+.panel-card p {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.88rem;
+  color: var(--hermila-muted);
+  line-height: 1.5;
+}
+.panel-card .badge {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.panel-card .badge.sin-coincidencias {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+/* ===== TABLAS ===== */
+.table-hermila {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table-hermila th {
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--hermila-muted);
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--hermila-border);
+}
+.table-hermila td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--hermila-border);
+  font-size: 0.9rem;
+}
+
+/* ===== MENSAJES ===== */
+.alert-dismissible {
+  border: none;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ===== MODAL ===== */
+.modal-header {
+  border-bottom: none;
+  padding-top: 1.25rem;
+}
+.modal-footer {
+  border-top: none;
+  padding-bottom: 1.25rem;
+}
+
+/* ===== UTILIDADES ===== */
+.text-muted { color: var(--hermila-muted) !important; }
+.fw-bold { font-weight: 700; }
+.fw-semibold { font-weight: 600; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 1rem; }
+.mt-3 { margin-top: 1rem; }
+.d-grid { display: grid; }
+.gap-2 { gap: 0.5rem; }
+
+/* Inactividad toast */
 #aviso-inactividad {
   position: fixed;
-  top: 70px;
+  top: 80px;
   right: 20px;
   z-index: 1060;
   display: none;
 }
 
-/* Responsive: sidebar colapsable en móvil */
-@media (max-width: 991.98px) {
-  .sidebar-hermila {
-    margin-left: -260px;
-    transition: margin-left 0.3s;
-  }
-  .sidebar-hermila.abierto {
-    margin-left: 0;
-  }
-  .main-content {
-    margin-left: 0;
-  }
+/* Responsive */
+@media (max-width: 992px) {
+  .row-indicadores { grid-template-columns: repeat(2, 1fr); }
+  .app-shell { flex-direction: column; height: auto; }
+  .sidebar-hermila { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--hermila-border); }
+  .main-content { padding: 1rem; }
 }

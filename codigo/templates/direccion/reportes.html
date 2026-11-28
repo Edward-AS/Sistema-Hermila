@@ -2,125 +2,124 @@
 {% block title %}Reportes estadísticos · Hermila{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h5 mb-0" style="color:#4A2565;"><i class="bi bi-graph-up me-2"></i>Reportes estadísticos (RF-12)</h2>
-  <a href="{% url 'direccion:panel' %}" class="btn btn-outline-secondary btn-sm">Volver al panel</a>
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Reportes estadísticos</h2>
+      <p class="subtitulo">Estadísticas agregadas y anónimas para la toma de decisiones (RF-12).</p>
+    </div>
+    <a href="{% url 'direccion:panel' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver al panel
+    </a>
+  </div>
 </div>
 
-<div class="alert alert-info border-0 mb-4">
+<div class="alert alert-info border-0 mb-4" style="border-radius: 10px; background: #EFF6FF; color: #1E3A8A;">
   <i class="bi bi-shield-check me-1"></i>
   <strong>Datos agregados y anónimos (RN-23):</strong> Los reportes muestran exclusivamente información cuantitativa. No se exponen nombres, teléfonos, CURP ni ningún dato personal que identifique a las usuarias.
 </div>
 
 <!-- Filtros de periodo -->
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-body">
-    <form method="get" class="row g-3 align-items-end">
-      <div class="col-md-3">
+<div class="seccion">
+  <div class="seccion-body">
+    <form method="get" class="form-grid align-items-end">
+      <div>
         <label class="form-label-hermila">Periodo de consulta</label>
-        <select class="form-select" name="periodo">
+        <select class="form-control-hermila" name="periodo">
           <option value="mensual">Mensual</option>
           <option value="trimestral">Trimestral</option>
           <option value="anual">Anual</option>
           <option value="personalizado">Personalizado</option>
         </select>
       </div>
-      <div class="col-md-3">
+      <div>
         <label class="form-label-hermila">Desde</label>
-        <input type="date" name="fecha_desde" class="form-control">
+        <input type="date" name="fecha_desde" class="form-control-hermila">
       </div>
-      <div class="col-md-3">
+      <div>
         <label class="form-label-hermila">Hasta</label>
-        <input type="date" name="fecha_hasta" class="form-control">
+        <input type="date" name="fecha_hasta" class="form-control-hermila">
       </div>
-      <div class="col-md-3 d-flex align-items-end">
-        <button type="submit" class="btn btn-primario-hermila w-100">Generar reporte</button>
-        <button type="button" class="btn btn-outline-secondary w-100 ms-2" onclick="window.print()">Imprimir</button>
+      <div style="display: flex; align-items: end; gap: 0.5rem;">
+        <button type="submit" class="btn-primario-hermila">Generar reporte</button>
+        <button type="button" class="btn-secundario" onclick="window.print()">Imprimir</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Tarjetas de indicadores totales -->
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Casos totales</div>
-      <div class="numero">{{ total_casos|default:0 }}</div>
+<!-- Tarjetas de indicadores -->
+<div class="row-indicadores">
+  <div class="card-indicador">
+    <div class="numero">{{ total_casos|default:0 }}</div>
+    <div class="etiqueta">Casos totales</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_activos|default:0 }}</div>
+    <div class="etiqueta">Activos / En seguimiento</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_cerrados|default:0 }}</div>
+    <div class="etiqueta">Cerrados</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_canalizados|default:0 }}</div>
+    <div class="etiqueta">Canalizados</div>
+  </div>
+</div>
+
+<!-- Gráficas -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
+      <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Casos por mes</h6>
+      </div>
+      <div class="card-body" style="padding: 1.25rem;">
+        <canvas id="graficaCasosMes" height="140"></canvas>
+      </div>
     </div>
   </div>
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Activos / En seguimiento</div>
-      <div class="numero">{{ casos_activos|default:0 }}</div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
+      <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Tipos de violencia</h6>
+      </div>
+      <div class="card-body" style="padding: 1.25rem;">
+        <canvas id="graficaTiposViolencia" height="140"></canvas>
+      </div>
     </div>
   </div>
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Cerrados</div>
-      <div class="numero">{{ casos_cerrados|default:0 }}</div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
+      <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Nivel de riesgo (casos activos)</h6>
+      </div>
+      <div class="card-body" style="padding: 1.25rem;">
+        <canvas id="graficaRiesgo" height="140"></canvas>
+      </div>
     </div>
   </div>
-  <div class="col-md-3">
-    <div class="card-indicador">
-      <div class="etiqueta">Canalizados</div>
-      <div class="numero">{{ casos_canalizados|default:0 }}</div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
+      <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Atenciones por área</h6>
+      </div>
+      <div class="card-body" style="padding: 1.25rem;">
+        <canvas id="graficaAtencionesArea" height="140"></canvas>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Gráficas (Chart.js) -->
-<div class="row g-3">
-  <div class="col-md-6">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h6 class="mb-0" style="color:#4A2565;">Casos por mes</h6>
-      </div>
-      <div class="card-body">
-        <canvas id="graficaCasosMes" height="120"></canvas>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h6 class="mb-0" style="color:#4A2565;">Tipos de violencia</h6>
-      </div>
-      <div class="card-body">
-        <canvas id="graficaTiposViolencia" height="120"></canvas>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h6 class="mb-0" style="color:#4A2565;">Nivel de riesgo (casos activos)</h6>
-      </div>
-      <div class="card-body">
-        <canvas id="graficaRiesgo" height="120"></canvas>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom">
-        <h6 class="mb-0" style="color:#4A2565;">Atenciones por área</h6>
-      </div>
-      <div class="card-body">
-        <canvas id="graficaAtencionesArea" height="120"></canvas>
-      </div>
-    </div>
-  </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="{% static 'lib/chartjs/chart.min.js' %}"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function(){
-    // Configuración institucional de colores para Chart.js
-    Chart.defaults.color = '#666';
-    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#6B7280';
+    Chart.defaults.font.family = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
     Chart.defaults.font.size = 11;
 
     function crearGrafica(id, tipo, datos, opciones) {
@@ -129,22 +128,21 @@
       new Chart(ctx.getContext('2d'), Object.assign({
         type: tipo,
         data: datos,
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
       }, opciones || {}));
     }
 
-    // Ejemplo con datos vacíos (se llenan desde el backend o vía AJAX)
     crearGrafica('graficaCasosMes', 'bar', {
       labels: [],
       datasets: [{ label: 'Casos', data: [], backgroundColor: '#5B2C6F' }]
     });
     crearGrafica('graficaTiposViolencia', 'pie', {
       labels: [],
-      datasets: [{ data: [], backgroundColor: ['#4A2565','#5B2C6F','#dc3545','#fd7e14','#198754'] }]
+      datasets: [{ data: [], backgroundColor: ['#4A2565','#5B2C6F','#EF4444','#F59E0B','#10B981'] }]
     });
     crearGrafica('graficaRiesgo', 'doughnut', {
       labels: ['Bajo','Medio','Alto'],
-      datasets: [{ data: [0,0,0], backgroundColor: ['#198754','#fd7e14','#dc3545'] }]
+      datasets: [{ data: [0,0,0], backgroundColor: ['#10B981','#F59E0B','#EF4444'] }]
     });
     crearGrafica('graficaAtencionesArea', 'bar', {
       labels: [],

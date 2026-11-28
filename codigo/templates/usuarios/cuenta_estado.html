@@ -2,33 +2,39 @@
 {% block title %}Estado de cuenta · Hermila{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6 col-lg-5">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-white border-bottom text-center">
-        <h5 class="mb-0" style="color:#4A2565;"><i class="bi bi-person-lock me-2"></i>Cambiar estado</h5>
-      </div>
-      <div class="card-body text-center">
-        <p class="mb-1"><strong>{{ cuenta.nombre_empleado }}</strong></p>
-        <p class="text-muted small mb-3">{{ cuenta.email }} · {{ cuenta.tipo_area }}</p>
-        <p class="mb-3">Estado actual: <span class="badge {% if cuenta.estado_cuenta == 'Activa' %}bg-success{% else %}bg-secondary{% endif %}">{{ cuenta.estado_cuenta }}</span></p>
-
-        <form method="post" class="d-grid gap-2">
-          {% csrf_token %}
-          <input type="hidden" name="estado_cuenta" value="{% if cuenta.estado_cuenta == 'Activa' %}Inactiva{% else %}Activa{% endif %}">
-          <button type="submit" class="btn btn-primario-hermila py-2 w-100">
-            {% if cuenta.estado_cuenta == 'Activa' %}Desactivar cuenta{% else %}Reactivar cuenta{% endif %}
-          </button>
-          <a href="{% url 'usuarios:cuentas_list' %}" class="btn btn-outline-secondary py-2 w-100">Cancelar</a>
-        </form>
-      </div>
-      <div class="card-footer bg-transparent border-0 text-center p-3">
-        <p class="small text-muted mb-0">
-          <i class="bi bi-shield-lock me-1"></i>
-          Al desactivar, se revoca el acceso inmediatamente y se registra la fecha y hora (RF-18, RN-40). No se elimina el historial.
-        </p>
-      </div>
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Cambiar estado de cuenta</h2>
+      <p class="subtitulo">{{ cuenta.nombre_empleado }} · {{ cuenta.email }}</p>
     </div>
+    <a href="{% url 'usuarios:cuentas_list' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver a cuentas
+    </a>
+  </div>
+</div>
+
+<div class="seccion" style="max-width: 520px; margin: 0 auto;">
+  <div class="seccion-body" style="text-align: center;">
+    <p class="mb-3">
+      Estado actual:
+      <span class="badge {% if cuenta.estado_cuenta == 'Activa' %}bg-success{% else %}bg-secondary{% endif %}" style="font-size: 0.9rem;">{{ cuenta.estado_cuenta }}</span>
+    </p>
+
+    <form method="post" class="d-grid gap-2">
+      {% csrf_token %}
+      <input type="hidden" name="estado_cuenta" value="{% if cuenta.estado_cuenta == 'Activa' %}Inactiva{% else %}Activa{% endif %}">
+      <button type="submit" class="btn-primario-hermila">
+        {% if cuenta.estado_cuenta == 'Activa' %}Desactivar cuenta{% else %}Reactivar cuenta{% endif %}
+      </button>
+      <a href="{% url 'usuarios:cuentas_list' %}" class="btn-secundario">Cancelar</a>
+    </form>
+  </div>
+  <div style="padding: 1rem; border-top: 1px solid var(--hermila-border); text-align: center;">
+    <p class="small text-muted mb-0">
+      <i class="bi bi-shield-lock me-1"></i>
+      Al desactivar, se revoca el acceso inmediatamente y se registra la fecha y hora (RF-18, RN-40). No se elimina el historial.
+    </p>
   </div>
 </div>
 {% endblock %}

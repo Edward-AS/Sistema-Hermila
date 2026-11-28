@@ -65,8 +65,8 @@ def logout_view(request):
         return redirect("usuarios:login")
 
     if request.method == "POST":
-        confirmar = request.POST.get("confirmar") == "1"
-        if confirmar:
+        confirmar = request.POST.get("confirmar") == "0"
+        if not confirmar:
             request.user.estado_sesion = "Inactiva"
             request.user.save(update_fields=["estado_sesion"])
             auth_logout(request)
