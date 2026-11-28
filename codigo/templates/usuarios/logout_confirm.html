@@ -13,10 +13,8 @@
         <form method="post">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next }}">
-          <input type="hidden" name="confirmar" value="1">
-          <button type="submit" class="btn btn-primario-hermila w-100 py-2 mb-2">Sí, cerrar sesión</button>
-          <input type="hidden" name="confirmar" value="0">
-          <button type="submit" class="btn btn-outline-secondary w-100 py-2">No, mantener sesión</button>
+          <button type="submit" name="confirmar" value="1" class="btn btn-primario-hermila w-100 py-2 mb-2">Sí, cerrar sesión</button>
+          <button type="submit" name="confirmar" value="0" class="btn btn-outline-secondary w-100 py-2">No, mantener sesión</button>
         </form>
       </div>
     </div>
