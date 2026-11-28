@@ -204,9 +204,10 @@ AREA_RECEPCION = "Recepción"
 # ---------------------------------------------------------------------------
 # Campo de identificación del usuario para autenticación
 # ---------------------------------------------------------------------------
-LOGIN_URL = "/accounts/login/"
-LOGOUT_URL = "/accounts/logout/"
-LOGIN_REDIRECT_URL = "/dashboard/"
+
+LOGIN_URL = "usuarios:login"
+LOGIN_REDIRECT_URL = "usuarios:dashboard"
+LOGOUT_REDIRECT_URL = "usuarios:login"
 
 # ---------------------------------------------------------------------------
 # Campo de identificación del usuario para autenticación
