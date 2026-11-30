@@ -1,0 +1,1 @@
+Para que se primero se debe de crear el usuario root_sh con su contraseña correspondiente para poder conectar con la base de datos (la contraseña se puede ver dentro de la configuración del sistema_hermila).
