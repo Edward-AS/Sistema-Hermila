@@ -1,5 +1,5 @@
 /* ============================================================================
-   Sistema Hermila — Control de inactividad de sesión (SEG-06 / RF-19)
+   Sistema Hermila — Control de inactividad de sesión
    Cierra la sesión automáticamente tras 45 minutos consecutivos sin interacción,
    mostrando un aviso previo al usuario.
    ============================================================================ */

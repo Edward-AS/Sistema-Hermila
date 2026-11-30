@@ -6,7 +6,7 @@
   <div class="d-flex justify-content-between align-items-start">
     <div>
       <h2>Cuentas y roles</h2>
-      <p class="subtitulo">Administración de cuentas del personal (RF-18). Módulo exclusivo de Dirección.</p>
+      <p class="subtitulo">Administración de cuentas del personal. Módulo exclusivo de Dirección.</p>
     </div>
     <a href="{% url 'usuarios:cuenta_create' %}" class="btn-primario-hermila">
       <i class="bi bi-person-plus"></i> Nueva cuenta
@@ -39,7 +39,7 @@
           <td class="text-muted small">{{ cuenta.fecha_hora_mod_estado|date:"d/m/Y H:i" }}</td>
           <td>
             {% if cuenta.estado_cuenta == 'Activa' %}
-              <a href="{% url 'usuarios:cuenta_estado' cuenta.pk %}?estado=Inactiva" class="btn-alerta" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="return confirm('¿Desactivar esta cuenta? Se revoca el acceso inmediatamente (RF-18).')">Desactivar</a>
+              <a href="{% url 'usuarios:cuenta_estado' cuenta.pk %}?estado=Inactiva" class="btn-alerta" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="return confirm('¿Desactivar esta cuenta? Se revoca el acceso inmediatamente.')">Desactivar</a>
             {% else %}
               <a href="{% url 'usuarios:cuenta_estado' cuenta.pk %}?estado=Activa" class="btn-alerta primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Reactivar</a>
             {% endif %}
@@ -67,6 +67,6 @@
 
 <div class="alert alert-info border-0 mt-3" style="border-radius: 10px;">
   <i class="bi bi-shield-lock me-1"></i>
-  <strong>Reglas (RF-18 / RN-40):</strong> Módulo exclusivo de Dirección. No se permite eliminación definitiva de cuentas; solo se suspenden cambiando el estado a "Inactiva", preservando el historial de acciones.
+  <strong>Reglas:</strong> Módulo exclusivo de Dirección. No se permite eliminación definitiva de cuentas; solo se suspenden cambiando el estado a "Inactiva", preservando el historial de acciones.
 </div>
 {% endblock %}

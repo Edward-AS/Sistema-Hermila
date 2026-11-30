@@ -53,6 +53,8 @@
     .olvidado { text-align: center; margin-top: 1.25rem; }
     .olvidado a { color: var(--hermila-muted); text-decoration: underline; font-size: 0.88rem; }
     .olvidado a:hover { color: var(--hermila-purple-dark); }
+    .btn-olvidado { color: var(--hermila-muted); text-decoration: none; font-size: 0.88rem; padding: 0; background: none; border: none; cursor: pointer; }
+    .btn-olvidado:hover { color: var(--hermila-purple-dark); text-decoration: underline; }
     @media (max-width: 768px) {
       .login-panel { display: none; }
       .login-card { max-width: 100%; }
@@ -104,12 +106,26 @@
         </form>
 
         <div class="olvidado">
-          <a href="#">¿Olvidó su contraseña?</a>
+          <a href="#" class="btn-olvidado" data-bs-toggle="collapse" data-bs-target="#aviso-olvidado" aria-expanded="false" aria-controls="aviso-olvidado">¿Olvidó su contraseña?</a>
+        </div>
+
+        <div class="collapse" id="aviso-olvidado">
+          <div class="alert alert-info border-0" style="border-radius: 10px; background: #EFF6FF; color: #1E3A8A; margin-top: 1rem;">
+            <div class="d-flex align-items-start">
+              <i class="bi bi-info-circle mt-1" style="font-size: 1.25rem;"></i>
+              <div class="ms-3">
+                <strong class="d-block">Recuperación de acceso</strong>
+                <p class="mb-0 small" style="line-height: 1.5;">Por políticas de seguridad y confidencialidad del Instituto, el restablecimiento de contraseñas no se realiza de forma automática. Si olvidó su contraseña o su cuenta se encuentra bloqueada, comuníquese directamente con el área de <strong>Dirección / Coordinación</strong> para solicitar el restablecimiento de sus credenciales.</p>
+              </div>
+            </div>
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-2" data-bs-dismiss="collapse" aria-label="Cerrar aviso"></button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
+  <script src="{% static 'lib/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
   <script>
     // Toggle mostrar/ocultar contraseña
     const btn = document.getElementById('btn-mostrar-pass');

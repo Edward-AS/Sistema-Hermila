@@ -1,5 +1,5 @@
 /* ============================================================================
-   Sistema Hermila — Ventanas modales de confirmación explícita (RF-16)
+   Sistema Hermila — Ventanas modales de confirmación explícita
    Toda actualización de expediente, cambio de estado, resolución de alerta
    o acción directiva debe presentar un resumen previo y requerir
    confirmación explícita antes de confirmar la transacción en BD.

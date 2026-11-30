@@ -1,5 +1,5 @@
 /* ============================================================================
-   Sistema Hermila — Validación dinámica de catálogos estandarizados (RF-13 / RN-28 / RN-46)
+   Sistema Hermila — Validación dinámica de catálogos estandarizados
    - Campos de selección cerrada (no texto libre como selección principal).
    - "No especificado / Por determinar" es mutuamente excluyente en Tipo de violencia.
    - Campo "Información adicional" obligatorio cuando se selecciona opciones

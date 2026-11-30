@@ -128,8 +128,8 @@
   <div class="tab-pane fade" id="tab-historial" style="padding: 1.5rem 0;">
     <div class="card shadow-sm border-0" style="border-radius: 12px;">
       <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
-        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Historial de atenciones y seguimiento (RF-04)</h6>
-        <span class="text-muted small" style="font-size: 0.75rem;">Orden cronológico · Resumen visible · Notas detalladas según visibilidad (RF-07)</span>
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Historial de atenciones y seguimiento</h6>
+        <span class="text-muted small" style="font-size: 0.75rem;">Orden cronológico · Resumen visible · Notas detalladas según visibilidad</span>
       </div>
       <div class="list-group list-group-flush">
         {% for at in atenciones %}
@@ -171,7 +171,7 @@
   <div class="tab-pane fade" id="tab-canalizaciones" style="padding: 1.5rem 0;">
     <div class="card shadow-sm border-0" style="border-radius: 12px;">
       <div class="card-body">
-        <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Canalizaciones a servicios externos (RF-09)</h6>
+        <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Canalizaciones a servicios externos</h6>
         {% for c in canalizaciones %}
         <div class="card border-0 mb-2" style="background: #fff;">
           <div class="card-body p-3">
@@ -198,7 +198,7 @@
   <div class="tab-pane fade" id="tab-estado" style="padding: 1.5rem 0;">
     <div class="card shadow-sm border-0" style="border-radius: 12px;">
       <div class="card-body">
-        <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Gestión de estado del caso (RF-05)</h6>
+        <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Gestión de estado del caso</h6>
         <div class="mb-3">
           <strong>Estado actual:</strong>
           <span class="badge {% if expediente.estado_caso == 'Cerrado' %}bg-secondary{% else %}bg-primary text-white{% endif %}" style="background: {% if expediente.estado_caso == 'Cerrado' %}#6c757d{% else %}var(--hermila-purple){% endif %}; color: #fff; font-size: 0.9rem;">
@@ -213,9 +213,9 @@
         </div>
         {% endif %}
         {% if expediente.estado_caso != 'Cerrado' and area_sesion != 'Recepción' %}
-        <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'{{ expediente.estado_caso }}', despues:'Cerrado'}], function(){ alert('Cierre registrado (RF-05).'); })">Cerrar caso</button>
+        <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'{{ expediente.estado_caso }}', despues:'Cerrado'}], function(){ alert('Cierre registrado correctamente.'); })">Cerrar caso</button>
         {% elif expediente.estado_caso == 'Cerrado' and area_sesion != 'Recepción' %}
-        <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'Cerrado', despues:'Activo'}], function(){ alert('Caso reactivado (RF-05).'); })">Reactivar caso</button>
+        <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'Cerrado', despues:'Activo'}], function(){ alert('Caso reactivado correctamente.'); })">Reactivar caso</button>
         {% endif %}
       </div>
     </div>
@@ -225,7 +225,7 @@
 {% if area_sesion == 'Recepción' %}
 <div class="alert alert-info border-0 mt-3" style="border-radius: 10px;">
   <i class="bi bi-info-circle me-1"></i>
-  <strong>Nota (RF-14):</strong> como Recepción, esta vista es de solo lectura para registros de otras áreas. Puede editar únicamente los datos iniciales de primer contacto.
+  <strong>Nota:</strong> como Recepción, esta vista es de solo lectura para registros de otras áreas. Puede editar únicamente los datos iniciales de primer contacto.
 </div>
 {% endif %}
 {% endblock %}
