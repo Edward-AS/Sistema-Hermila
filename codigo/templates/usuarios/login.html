@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap-icons.min.css' %}">
   <style>
     body { margin: 0; background: var(--hermila-bg); }
-    .login-shell { display: flex; height: 100vh; overflow: hidden; }
+    .login-shell { display: flex; height: 100vh; overflow: hidden; position: relative; }
     .login-panel {
       flex: 1;
       background: var(--hermila-purple-dark);
@@ -21,9 +21,11 @@
       padding: 2.5rem 3rem;
       position: relative;
     }
-    .login-logo { font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2rem; }
+    .login-logo { font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; gap: 0.6rem; }
     .login-logo i { font-size: 1.75rem; }
-    .login-instituto { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; margin-bottom: 1.5rem; }
+    .login-logo-corner { position: absolute; right: 3rem; bottom: 2.5rem; color: var(--hermila-purple-dark); z-index: 1; }
+    .login-institutional-logo { position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto; margin: 0; border-radius: 0; }
+    .login-content { padding-top: 16rem; }
     .login-titulo { font-size: 2.4rem; font-weight: 800; line-height: 1.05; margin: 0 0 1rem 0; }
     .login-subtitulo { font-size: 1rem; line-height: 1.5; opacity: 0.95; margin: 0 0 2rem 0; }
     .login-footer { font-size: 0.78rem; opacity: 0.85; line-height: 1.5; }
@@ -58,6 +60,7 @@
     @media (max-width: 768px) {
       .login-panel { display: none; }
       .login-card { max-width: 100%; }
+      .login-logo-corner { right: 1.5rem; bottom: 1.5rem; }
     }
   </style>
 </head>
@@ -66,9 +69,8 @@
   <div class="login-shell">
     <!-- Panel izquierdo morado -->
     <div class="login-panel">
-      <div>
-        <div class="login-logo"><i class="bi bi-shield-check"></i> Hermila</div>
-        <div class="login-instituto">Instituto Municipal de la Mujer</div>
+      <img class="login-institutional-logo" src="{% static 'img/logo-instituto-municipal-mujer.png' %}" alt="Instituto Municipal de la Mujer de San Juan del Río">
+      <div class="login-content">
         <h1 class="login-titulo">Sistema de registro,<br>seguimiento y protección<br>de expedientes</h1>
         <p class="login-subtitulo">Un expediente único por usuaria, con el historial de cada área y la información sensible protegida según su función.</p>
       </div>
@@ -123,6 +125,8 @@
         </div>
       </div>
     </div>
+
+    <div class="login-logo login-logo-corner"><i class="bi bi-shield-check"></i> Hermila</div>
   </div>
 
   <script src="{% static 'lib/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
