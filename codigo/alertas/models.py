@@ -13,7 +13,7 @@ from usuarios.models import Usuario
 
 class Alerta(models.Model):
     """Tabla 12: Alerta (Entidad débil de Expediente - RF-10, RF-17)."""
-
+    
     no_alerta = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -46,6 +46,7 @@ class Alerta(models.Model):
     )
     fecha_hora_resolucion = models.DateTimeField(null=True, blank=True)
     accion_resolucion = models.TextField(null=True, blank=True)
+    pk = models.CompositePrimaryKey("no_alerta", "id_expediente")
 
     class Meta:
         managed = False

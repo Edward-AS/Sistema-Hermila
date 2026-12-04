@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Alertas activas · Hermila{% endblock  %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h2>Alertas activas</h2>
+            <p class="subtitulo">Seguimiento prioritario de casos con situación de riesgo o pendientes de atención.</p>
+        </div>
+        <a href="{% url "usuarios:dashboard" %}" class="btn-secundario">
+            <i class="bi bi-arrow-left"></i> Volver al inicio
+        </a>
+    </div>
+</div>
+
+<div class="seccion">
+    <div class="seccion-header">
+        <h5>
+            Listado de alertas
+            <span style="font-weight: 500; font-size: 0.9rem; color: var(--hermila-muted)">
+                ({{ alertas|length }})
+            </span
+        ></h5>
+    </div>
+    <div class="seccion-body" style="padding: 0;">
+        <table class="table-hermila">
+            <thead>
+                <tr>
+                    <th style="width: 12%">Folio</th>
+                    <th style="width: 20%">Mujer</th>
+                    <th style="width: 18%;">Tipo de alerta</th>
+                    <th>Motivo / Situación</th>
+                    <th style="width: 14%;">Fecha</th>
+                    <th style="width: 16%;";>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alerta in alertas %}
+                <tr>
+                    <td style="color: var(--hermila-purple-dark);">
+                        <strong>#{{ alerta.id_expediente.id_expediente }}</strong>
+                    </td>
+                    <td>
+                        {{ alerta.id_expediente.id_mujer.nombre_completo }}
+                    </td>
+                    <td>
+                        {% if alerta.tipo_alerta == 'Riesgo elevado' %}
+                            <span class="badge bg-danger text-white" style="font-size: 0.8rem; padding: 0.35rem 0.7rem;">
+                                {{ alerta.tipo_alerta }}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark" style="font-size: 0.8rem; padding: 0.35rem 0.7rem;">
+                                {{ alerta.tipo_alerta }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if area == 'Recpción' %}
+                            <span class="text-muted">Aviso activo en expediente (detalle reservado al área de atención).</span>
+                        {% else %}
+                            {{ alerta.motivo }}    
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ alerta.fecha_generacion|date:"d/m/Y" }}
+                    </td>
+                    <td>
+                        <a href="{% url "expedientes:detalle" alerta.id_expediente.id_expediente %}" class="btn-alerta">Abrir expediente</a>
+                    </td>
+                </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 3rem; color: var(--hermila-muted);">
+                            No hay alertas activas en este momento.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
