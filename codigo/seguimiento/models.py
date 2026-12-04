@@ -14,6 +14,7 @@ from usuarios.models import Usuario
 class SeguimientoAtencion(models.Model):
     """Tabla 8: Seguimiento_Atencion (Entidad débil de Expediente - RF-04, RF-07, RF-13)."""
 
+    pk = models.CompositePrimaryKey("no_atencion", "id_expediente")
     no_atencion = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -46,7 +47,6 @@ class SeguimientoAtencion(models.Model):
     class Meta:
         managed = False
         db_table = "Seguimiento_Atencion"
-        unique_together = (("no_atencion", "id_expediente"),)
         verbose_name = "Atención / seguimiento"
         verbose_name_plural = "Historial de atenciones y seguimiento"
 
@@ -57,6 +57,7 @@ class SeguimientoAtencion(models.Model):
 class TipoAtencion(models.Model):
     """Tabla 9: Tipo_Atencion (Atributo multivaluado en 1FN - RF-04, RF-13, RN-44)."""
 
+    pk = models.CompositePrimaryKey("clave_tipo_atencion", "no_atencion", "id_expediente")
     clave_tipo_atencion = models.PositiveIntegerField()
     no_atencion = models.PositiveIntegerField()
     id_expediente = models.PositiveIntegerField()
@@ -76,7 +77,7 @@ class TipoAtencion(models.Model):
     class Meta:
         managed = False
         db_table = "Tipo_Atencion"
-        unique_together = (("clave_tipo_atencion", "no_atencion", "id_expediente"),)
+        unique_together = (("no_atencion", "id_expediente", "tipo_atencion"),)
         verbose_name = "Tipo de atención"
         verbose_name_plural = "Tipos de atención"
 

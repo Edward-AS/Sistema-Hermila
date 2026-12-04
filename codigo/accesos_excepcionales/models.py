@@ -14,6 +14,7 @@ from usuarios.models import Usuario
 class SolicitudAcceso(models.Model):
     """Tabla 14: Solicitud_Acceso (Entidad débil de Expediente - RF-07, RF-15)."""
 
+    pk = models.CompositePrimaryKey("no_solicitud", "id_expediente")
     no_solicitud = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -55,7 +56,6 @@ class SolicitudAcceso(models.Model):
     class Meta:
         managed = False
         db_table = "Solicitud_Acceso"
-        unique_together = (("no_solicitud", "id_expediente"),)
         verbose_name = "Solicitud de acceso excepcional"
         verbose_name_plural = "Solicitudes de acceso excepcional"
 

@@ -41,6 +41,7 @@ class Mujer(models.Model):
 class Contacto(models.Model):
     """Tabla 3: Contacto (Entidad débil de Mujer - RF-02, RN-04)."""
 
+    pk = models.CompositePrimaryKey("no_contacto", "id_mujer")
     no_contacto = models.PositiveIntegerField()
     id_mujer = models.ForeignKey(
         Mujer,
@@ -56,7 +57,6 @@ class Contacto(models.Model):
     class Meta:
         managed = False
         db_table = "Contacto"
-        unique_together = (("no_contacto", "id_mujer"),)
         verbose_name = "Contacto adicional"
         verbose_name_plural = "Contactos adicionales"
 
@@ -67,6 +67,7 @@ class Contacto(models.Model):
 class EstudioSocioeconomico(models.Model):
     """Tabla 4: Estudio_Socioeconomico (Entidad débil de Mujer - RF-02, RF-07, RF-14)."""
 
+    pk = models.CompositePrimaryKey("no_estudio", "id_mujer")
     no_estudio = models.PositiveIntegerField()
     id_mujer = models.ForeignKey(
         Mujer,
@@ -95,7 +96,6 @@ class EstudioSocioeconomico(models.Model):
     class Meta:
         managed = False
         db_table = "Estudio_Socioeconomico"
-        unique_together = (("no_estudio", "id_mujer"),)
         verbose_name = "Estudio socioeconómico"
         verbose_name_plural = "Estudios socioeconómicos"
 
@@ -156,6 +156,7 @@ class Expediente(models.Model):
 class CierreExpediente(models.Model):
     """Tabla 13: Cierre_Expediente (Entidad débil de Expediente - RF-05, RF-13)."""
 
+    pk = models.CompositePrimaryKey("no_cierre", "id_expediente")
     no_cierre = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -181,7 +182,6 @@ class CierreExpediente(models.Model):
     class Meta:
         managed = False
         db_table = "Cierre_Expediente"
-        unique_together = (("no_cierre", "id_expediente"),)
         verbose_name = "Cierre de expediente"
         verbose_name_plural = "Cierres de expediente"
 
@@ -192,6 +192,7 @@ class CierreExpediente(models.Model):
 class ViolenciaExpediente(models.Model):
     """Tabla Violencia_Expediente (Atributo multivaluado en 1FN - RF-01, RF-13, RN-44)"""
 
+    pk = models.CompositePrimaryKey("clave_violencia", "id_expediente")
     clave_violencia = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -225,6 +226,7 @@ class ViolenciaExpediente(models.Model):
 class Agresor(models.Model):
     """Tabla Agresor (Entidad débil de Expediente - RF-02, RF-13, RN-04, RN-28)"""
 
+    pk = models.CompositePrimaryKey("no_agresor", "id_expediente")
     no_agresor = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -254,7 +256,6 @@ class Agresor(models.Model):
     class Meta:
         managed = False
         db_table = "Agresor"
-        unique_together = (("no_agresor", "id_expediente"),)
         verbose_name = "Agresor"
         verbose_name_plural = "Agresores"
 

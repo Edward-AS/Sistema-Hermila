@@ -14,6 +14,7 @@ from usuarios.models import Usuario
 class AccionEspecial(models.Model):
     """Tabla 15: Accion_Especial (Entidad débil de Expediente - RF-11, PRO-11)."""
 
+    pk = models.CompositePrimaryKey("no_accion", "id_expediente")
     no_accion = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -41,7 +42,6 @@ class AccionEspecial(models.Model):
     class Meta:
         managed = False
         db_table = "Accion_Especial"
-        unique_together = (("no_accion", "id_expediente"),)
         verbose_name = "Acción especial de Dirección"
         verbose_name_plural = "Acciones especiales de Dirección"
 

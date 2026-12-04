@@ -14,6 +14,7 @@ from usuarios.models import Usuario
 class CanalizacionExterna(models.Model):
     """Tabla 10: Canalizacion_Externa (Entidad débil de Expediente - RF-09, RF-13, RN-16)."""
 
+    pk = models.CompositePrimaryKey("no_canalizacion", "id_expediente")
     no_canalizacion = models.PositiveIntegerField()
     id_expediente = models.ForeignKey(
         Expediente,
@@ -60,7 +61,6 @@ class CanalizacionExterna(models.Model):
     class Meta:
         managed = False
         db_table = "Canalizacion_Externa"
-        unique_together = (("no_canalizacion", "id_expediente"),)
         verbose_name = "Canalización externa"
         verbose_name_plural = "Canalizaciones externas"
 
@@ -71,6 +71,7 @@ class CanalizacionExterna(models.Model):
 class TipoCanalizacion(models.Model):
     """Tabla 11: Tipo_Canalizacion (Atributo multivaluado en 1FN - RF-09, RF-13, RN-44)."""
 
+    pk = models.CompositePrimaryKey("id_tipo_canalizacion", "no_canalizacion", "id_expediente")
     id_tipo_canalizacion = models.PositiveIntegerField()
     no_canalizacion = models.PositiveIntegerField()
     id_expediente = models.PositiveIntegerField()
@@ -90,7 +91,7 @@ class TipoCanalizacion(models.Model):
     class Meta:
         managed = False
         db_table = "Tipo_Canalizacion"
-        unique_together = (("id_tipo_canalizacion", "no_canalizacion", "id_expediente"),)
+        unique_together = (("no_canalizacion", "id_expediente", "tipo_canalizacion"),)
         verbose_name = "Tipo de canalización"
         verbose_name_plural = "Tipos de canalización"
 
