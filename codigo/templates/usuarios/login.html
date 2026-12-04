@@ -10,6 +10,11 @@
   <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap-icons.min.css' %}">
   <style>
     body { margin: 0; background: var(--hermila-bg); }
+    .alert .errorlist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
     .login-shell { display: flex; height: 100vh; overflow: hidden; position: relative; }
     .login-panel {
       flex: 1;
@@ -29,19 +34,46 @@
     .login-titulo { font-size: 2.4rem; font-weight: 800; line-height: 1.05; margin: 0 0 1rem 0; }
     .login-subtitulo { font-size: 1rem; line-height: 1.5; opacity: 0.95; margin: 0 0 2rem 0; }
     .login-footer { font-size: 0.78rem; opacity: 0.85; line-height: 1.5; }
-    .login-form-panel { flex: 1; background: #F2F3F6; display: flex; align-items: center; justify-content: center; padding: 2rem; }
-    .login-card { background: #fff; border-radius: 16px; padding: 2.5rem 2rem; width: 100%; max-width: 420px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .login-form-panel { 
+      flex: 1; 
+      background: #F2F3F6; 
+      display: flex; 
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 2rem 2rem 4.5rem; 
+    }
+    .login-card { 
+      background: #fff; 
+      border-radius: 16px; 
+      padding: 2.5rem 2rem; 
+      width: 100%; 
+      max-width: 420px; 
+      margin: auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08); 
+      position: relative;
+      z-index: 2;
+    }
     .login-card h2 { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.5rem 0; color: var(--hermila-text); }
     .login-card .subtitulo { color: var(--hermila-muted); font-size: 0.95rem; margin-bottom: 1.75rem; }
     .form-group { margin-bottom: 1.15rem; }
     .form-group label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--hermila-text); margin-bottom: 0.4rem; }
     .form-group label span.req { color: var(--hermila-danger); margin-left: 0.2rem; }
+    .form-group .errorlist {
+      list-style: none;
+      padding: 0;
+      margin: 0.35rem 0 0 0;
+      color: var(--hermila-danger);
+      font-size: 0.82rem;
+    }
     .form-control-custom {
       width: 100%; padding: 0.7rem 1rem; border: 1px solid var(--hermila-border); border-radius: 10px;
       font-size: 0.95rem; background: #fff; box-sizing: border-box;
     }
     .form-control-custom:focus { outline: none; border-color: var(--hermila-purple-dark); box-shadow: 0 0 0 3px var(--hermila-purple-light); }
     .input-group-pass { position: relative; display: flex; align-items: center; }
+    .input-group-pass input {
+      padding-right: 4.5rem;
+    }
     .btn-mostrar {
       position: absolute; right: 0.6rem; background: none; border: none;
       color: var(--hermila-muted); font-size: 0.8rem; cursor: pointer; padding: 0.2rem;
@@ -95,10 +127,12 @@
             {{ form.username }}
             {{ form.username.errors }}
           </div>
-          <div class="form-group input-group-pass">
+          <div class="form-group">
             <label>{{ form.password.label }} <span class="req">*</span></label>
-            {{ form.password }}
-            <button type="button" class="btn-mostrar" id="btn-mostrar-pass">Mostrar</button>
+            <div class="input-group-pass">
+              {{ form.password }}
+              <button type="button" class="btn-mostrar" id="btn-mostrar-pass">Mostrar</button>
+            </div>
             {{ form.password.errors }}
           </div>
           <div class="d-grid">
@@ -111,7 +145,7 @@
         </div>
 
         <div class="collapse" id="aviso-olvidado">
-          <div class="alert alert-info border-0" style="border-radius: 10px; background: #EFF6FF; color: #1E3A8A; margin-top: 1rem;">
+          <div class="alert alert-info border-0 position-relative pe-5" style="border-radius: 10px; background: #EFF6FF; color: #1E3A8A; margin-top: 1rem;">
             <div class="d-flex align-items-start">
               <i class="bi bi-info-circle mt-1" style="font-size: 1.25rem;"></i>
               <div class="ms-3">
@@ -119,7 +153,7 @@
                 <p class="mb-0 small" style="line-height: 1.5;">Por políticas de seguridad y confidencialidad del Instituto, el restablecimiento de contraseñas no se realiza de forma automática. Si olvidó su contraseña o su cuenta se encuentra bloqueada, comuníquese directamente con el área de <strong>Dirección / Coordinación</strong> del Instituto para solicitar el restablecimiento de sus credenciales.</p>
               </div>
             </div>
-            <button type="button" class="btn-close position-absolute top-0 end-0 m-2" data-bs-dismiss="collapse" aria-label="Cerrar aviso"></button>
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-2" data-bs-toggle="collapse" data-bs-target="#aviso-olvidado" aria-label="Cerrar aviso"></button>
           </div>
         </div>
       </div>

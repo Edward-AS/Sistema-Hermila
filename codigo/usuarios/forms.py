@@ -28,6 +28,15 @@ class LoginForm(AuthenticationForm):
         }),
     )
 
+    error_messages = {
+        "invalid_login": (
+            "Correo electrónico o contraseña incorrectos, o su cuenta se encuentra inactiva. Verifique sus datos o comuníquese con Dirección / Coordinación."
+        ),
+        "inactive": (
+            "Su cuenta se encuentra inactiva. Comuníquese con Dirección / Coordinación."
+        )
+    }
+
 
 class UsuarioForm(forms.ModelForm):
     """Formulario para crear/editar cuentas de personal (RF-18, solo Dirección)."""
