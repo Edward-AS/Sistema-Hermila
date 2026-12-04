@@ -50,6 +50,7 @@ body {
   top: 0;
   z-index: 100;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  flex-shrink: 0;
 }
 .header-hermila .brand {
   display: flex;
@@ -103,11 +104,14 @@ body {
 /* ===== LAYOUT PRINCIPAL ====== */
 .app-shell {
   display: flex;
-  height: calc(100vh - 64px);
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
 }
 .app-body {
   display: flex;
   flex: 1;
+  min-height: 0;
 }
 
 /* ===== SIDEBAR ===== */
@@ -123,6 +127,8 @@ body {
   padding: 1.25rem 1rem;
   flex: 1;
   overflow-y: auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
 }
 .sidebar-hermila .nav-item {
   margin-bottom: 0.25rem;
@@ -561,7 +567,8 @@ body {
 /* Responsive */
 @media (max-width: 992px) {
   .row-indicadores { grid-template-columns: repeat(2, 1fr); }
-  .app-shell { flex-direction: column; height: auto; }
+  .app-shell { flex-direction: column; overflow: visible; }
+  .app-body { flex-direction: column;}
   .sidebar-hermila { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--hermila-border); }
   .main-content { padding: 1rem; }
 }
