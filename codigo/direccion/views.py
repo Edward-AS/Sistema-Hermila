@@ -6,13 +6,14 @@ from datetime import timedelta
 from django.db.models import Count, Max
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 
 from expedientes.models import Expediente, CierreExpediente, ViolenciaExpediente
 from seguimiento.models import SeguimientoAtencion, TipoAtencion
 from canalizaciones.models import CanalizacionExterna, TipoCanalizacion
 from alertas.models import Alerta
+from direccion.models import AccionEspecial
 from usuarios.models import Usuario
 
 
@@ -36,13 +37,125 @@ def direccion_requerida(view_func):
 @direccion_requerida
 def panel_direccion(request):
     """Panel de Dirección: instrucciones, acciones especiales y casos prioritarios."""
+    usuario = request.user
+
+    # Casos prioritarios: expedientes activos con alerta de riesgo elevada
+    expedientes_prioritarios = (
+        Expediente.objects.filter(estado_caso__in=["Activo", "En seguimiento", "Canalizado"])
+        .filter(riesgo_inicial__in=["Alto", "Medio"])
+        .select_related("id_mujer")
+        .order_by("-id_expediente")[:10]
+    )
+
+    casos_prioritarios = []
+    for e in expedientes_prioritarios:
+        casos_prioritarios.append({
+            "id_expediente": e.id_expediente,
+            "nombre_mujer": e.id_mujer.nombre_completo if e.id_mujer else "—",
+            "nivel_riesgo": e.riesgo_inicial,
+        })
+
+    # Instrucciones emitidas (últimas 10 acciones de tipo instrucción)
+    instrucciones_qs = AccionEspecial.objects.filter(
+        tipo_accion="Dar instrucciones para la atención de una situación de riesgo"
+    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by("-fecha_hora_accion")[:10]
+
+    instrucciones_emitidas = []
+    for inst in instrucciones_qs:
+        instrucciones_emitidas.append({
+            "id_expediente": inst.id_expediente.id_expediente if inst.id_expediente else "—",
+            "fecha_hora_accion": inst.fecha_hora_accion,
+            "tipo_accion": inst.tipo_accion,
+            "descripcion_instruccion": inst.descripcion_instruccion,
+        })
+
+    return render(
+        request,
+        "direccion/panel.html",
+        {
+            "usuario": usuario,
+            "casos_prioritarios": casos_prioritarios,
+            "instrucciones_emitidas": instrucciones_emitidas,
+        },
+    )
+
+
+@login_required
+@direccion_requerida
+def asignar_recurso(request):
+    """Asignar recurso a un expediente activo (RF-11)."""
+    if request.method == "POST":
+        id_expediente = request.POST.get("folio_expediente")
+        tipo_recurso = request.POST.get("tipo_recurso")
+        descripcion = request.POST.get("descripcion", "").strip()
+
+        if not id_expediente or not tipo_recurso or not descripcion:
+            messages_error = "Debe completar expediente, tipo de recurso y descripción."
+            # Renderizar panel con error
+            return _panel_con_error(request, mensaje_error)
+
+        expediente = get_object_or_404(
+            Expediente.objects.exclude(estado_caso="Cerrado"),
+            id_expediente=id_expediente,
+        )
+
+        # Calcular consecutivo no_accion por expediente
+        ultimo = AccionEspecial.objects.filter(id_expediente=id_expediente).aggregate(
+            Max("no_accion")
+        )["no_accion__max"] or 0
+        nuevo_no = ultimo + 1
+
+        AccionEspecial.objects.create(
+            no_accion=nuevo_no,
+            id_expediente=expediente,
+            id_usuario_direccion=request.user,
+            fecha_hora_accion=timezone.now(),
+            tipo_accion=tipo_recurso,
+            descripcion_instruccion=descripcion,
+        )
+
+        messages.success(request, "Recurso asignado correctamente al expediente.")
+        return redirect("direccion:panel")
+
+    return redirect("direccion:panel")
+
+
+def _panel_con_error(request, mensaje_error):
+    """Renderiza panel con mensaje de error."""
+    expedientes_activos = (
+        Expediente.objects.exclude(estado_caso="Cerrado")
+        .select_related("id_mujer")
+        .order_by("-id_expediente")[:10]
+    )
+    casos_prioritarios = [
+        {
+            "id_expediente": e.id_expediente,
+            "nombre_mujer": e.id_mujer.nombre_completo if e.id_mujer else "—",
+            "nivel_riesgo": e.riesgo_inicial,
+        }
+        for e in expedientes_activos
+    ]
+    instrucciones_qs = AccionEspecial.objects.filter(
+        tipo_accion="Dar instrucciones para la atención de una situación de riesgo"
+    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by("-fecha_hora_accion")[:10]
+    instrucciones_emitidas = [
+        {
+            "id_expediente": inst.id_expediente.id_expediente if inst.id_expediente else "—",
+            "fecha_hora_accion": inst.fecha_hora_accion,
+            "tipo_accion": inst.tipo_accion,
+            "descripcion_instruccion": inst.descripcion_instruccion,
+        }
+        for inst in instrucciones_qs
+    ]
     return render(
         request,
         "direccion/panel.html",
         {
             "usuario": request.user,
-            "casos_prioritarios": [],
-            "instrucciones_emitidas": [],
+            "casos_prioritarios": casos_prioritarios,
+            "instrucciones_emitidas": instrucciones_emitidas,
+            "mensaje_error": mensaje_error,
+            "expedientes_activos": expedientes_activos,
         },
     )
 
@@ -157,6 +270,15 @@ def reportes_estadisticos(request):
             dias.append(delta)
         if dias:
             tiempo_promedio_seguimiento = round(sum(dias) / len(dias), 1)
+    
+    estado_predominante = (
+        max(estados_map, key=estados_map.get)
+        if estados_map and any(estados_map.values())
+        else "—"
+    )
+
+    pct = lambda n: round((n / total_casos) * 100, 1) if total_casos > 0 else 0
+    activos_y_seg = estados_map.get("Activo", 0) + estados_map.get("En seguimiento", 0)
 
     contexto = {
         "usuario": request.user,
@@ -164,6 +286,7 @@ def reportes_estadisticos(request):
         "fecha_desde": fecha_desde,
         "fecha_hasta": fecha_hasta,
         "error_fecha": error_fecha,
+        "estado_predominante": estado_predominante,
         # Tarjetas
         "total_casos": total_casos,
         "casos_activos": estados_map.get("Activo", 0),
@@ -174,6 +297,11 @@ def reportes_estadisticos(request):
         "casos_pendientes": casos_pendientes,
         "total_canalizaciones": total_canalizaciones,
         "tiempo_promedio_seguimiento": tiempo_promedio_seguimiento,
+        # Porcentajes para la tabla resumen
+        "pct_activos_seg": pct(activos_y_seg),
+        "pct_cerrados": pct(estados_map.get("Cerrado", 0)),
+        "pct_canalizado": pct(estados_map.get("Canalizado", 0)),
+        "pct_inactivo": pct(estados_map.get("Inactivo", 0)),
         # Datos para gráficas (JSON)
         "estados_labels": [e["estado_caso"] for e in estados_qs],
         "estados_data": [e["cantidad"] for e in estados_qs],

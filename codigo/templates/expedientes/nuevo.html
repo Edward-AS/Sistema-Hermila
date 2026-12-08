@@ -14,6 +14,8 @@
   </div>
 </div>
 
+{% include 'partials/mensajes.html' %}
+
 <div style="display: grid; grid-template-columns: 2.6fr 1fr; gap: 1.5rem; align-items: start;">
   <!-- Formulario principal -->
   <div>
@@ -22,33 +24,47 @@
         <h5>Identificación y primer contacto</h5>
       </div>
       <div class="seccion-body">
-        {% include 'partials/mensajes.html' %}
         <form method="post" id="form-nuevo-caso" novalidate>
           {% csrf_token %}
           <div class="form-grid">
             <div class="campo-texto-area">
               <label class="form-label-hermila">Nombre completo <span class="req">*</span></label>
-              <input type="text" name="nombre_completo" class="form-control-hermila" required placeholder="Ej. Ana María Torres" value="{{ datos_capturados.nombre_completo|default:'' }}">
+              <input type="text" name="nombre_completo" class="form-control-hermila"
+                     placeholder="Ej. Ana María Torres"
+                     pattern="^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$"
+                     title="Solo letras y espacios, sin números"
+                     value="{{ datos_capturados.nombre_completo|default:'' }}"
+                     required>
             </div>
             <div style="grid-column: span 2;">
               <label class="form-label-hermila">Fecha de primera atención <span class="req">*</span></label>
-              <input type="date" name="fecha_primera_atencion" class="form-control-hermila" required value="{{ datos_capturados.fecha_primera_atencion|default:fecha_hoy|date:'Y-m-d' }}">
+              <input type="date" name="fecha_primera_atencion" class="form-control-hermila"
+                     required value="{{ datos_capturados.fecha_primera_atencion|default:fecha_hoy_iso }}">
+            </div>
+            <div>
+              <label class="form-label-hermila">Fecha de nacimiento (opcional)</label>
+              <input type="date" name="fecha_nacimiento" class="form-control-hermila"
+                     value="{{ datos_capturados.fecha_nacimiento|default:'' }}">
             </div>
             <div>
               <label class="form-label-hermila">Teléfono (opcional)</label>
-              <input type="text" name="telefono" class="form-control-hermila" placeholder="10 dígitos" value="{{ datos_capturados.telefono|default:'' }}">
+              <input type="text" name="telefono" class="form-control-hermila" placeholder="10 dígitos"
+                     value="{{ datos_capturados.telefono|default:'' }}">
             </div>
             <div>
-              <label class="form-label-hermila">Edad (opcional)</label>
-              <input type="text" name="edad" class="form-control-hermila" placeholder="p. ej. 34" value="{{ datos_capturados.edad|default:'' }}">
+              <label class="form-label-hermila">CURP (opcional)</label>
+              <input type="text" name="curp" class="form-control-hermila" placeholder="CURP (18 caracteres)"
+                     value="{{ datos_capturados.curp|default:'' }}">
             </div>
             <div>
               <label class="form-label-hermila">Colonia (opcional)</label>
-              <input type="text" name="colonia" class="form-control-hermila" placeholder="p. ej. Centro" value="{{ datos_capturados.colonia|default:'' }}">
+              <input type="text" name="colonia" class="form-control-hermila" placeholder="p. ej. Centro"
+                     value="{{ datos_capturados.colonia|default:'' }}">
             </div>
             <div class="campo-texto-area">
               <label class="form-label-hermila">Persona que registra <span class="req">*</span></label>
-              <input type="text" name="registrado_por" class="form-control-hermila" required value="{{ datos_capturados.registrado_por|default:usuario_sesion.nombre_empleado }} - {{ area_sesion }} (desde la cuenta activa)" readonly>
+              <input type="text" name="registrado_por" class="form-control-hermila" required
+                     value="{{ datos_capturados.registrado_por|default:usuario_sesion.nombre_empleado }} - {{ area_sesion }} (desde la cuenta activa)" readonly>
               <p class="form-note">El sistema registra automáticamente a la persona responsable.</p>
             </div>
           </div>
@@ -62,23 +78,28 @@
             <div class="form-grid">
               <div class="campo-texto-area">
                 <label class="form-label-hermila">Motivo general de ayuda <span class="req">*</span></label>
-                <textarea name="motivo_ayuda" class="form-control-hermila" required rows="3" placeholder="Describa el motivo general de ayuda...">{{ datos_capturados.motivo_ayuda|default:'' }}</textarea>
+                <textarea name="motivo_ayuda" class="form-control-hermila" required rows="3"
+                          placeholder="Describa el motivo general de ayuda...">{{ datos_capturados.motivo_ayuda|default:'' }}</textarea>
               </div>
               <div class="campo-texto-area">
                 <label class="form-label-hermila">Tipo de violencia inicial <span class="req">*</span></label>
                 <div class="tags-container">
                   {% for tipo in tipos_violencia %}
                   <label class="tag-violencia{% if tipo in datos_capturados.tipo_violencia %} seleccionado{% endif %}">
-                    <input type="checkbox" name="tipo_violencia" value="{{ tipo }}"{% if tipo in datos_capturados.tipo_violencia %} checked{% endif %}> {{ tipo }}
+                    <input type="checkbox" name="tipo_violencia" value="{{ tipo }}"
+                           {% if tipo in datos_capturados.tipo_violencia %}checked{% endif %}> {{ tipo }}
                   </label>
                   {% endfor %}
                 </div>
                 <p class="form-note">Seleccione al menos una opción. "No especificado / Por determinar" es excluyente.</p>
               </div>
 
-              <div class="campo-texto-area {% if 'Otro' not in datos_capturados.tipo_violencia %}campo-adicional-condicional{% endif %}" id="tipo_violencia_adicional">
+              <div class="campo-texto-area {% if 'Otro' not in datos_capturados.tipo_violencia %}campo-adicional-condicional{% endif %}"
+                   id="tipo_violencia_adicional">
                 <label class="form-label-hermila">Información adicional (obligatorio si eligió "Otro")</label>
-                <input type="text" name="info_adicional_violencia" class="form-control-hermila" placeholder="Especifique el tipo de violencia" value="{{ datos_capturados.info_adicional_violencia|default:'' }}">
+                <input type="text" name="info_adicional_violencia" class="form-control-hermila"
+                       placeholder="Especifique el tipo de violencia"
+                       value="{{ datos_capturados.info_adicional_violencia|default:'' }}">
               </div>
             </div>
 
@@ -119,12 +140,16 @@
   <div class="panel-lateral">
     <div class="panel-card">
       <h6>Expedientes previos</h6>
-      <p>Al escribir el nombre, el sistema busca coincidencias para evitar duplicados. Recepción confirma.</p>
-      <span class="badge sin-coincidencias">Sin coincidencias</span>
+      <p class="text-muted small">Al escribir el nombre, el sistema busca coincidencias para evitar duplicados.</p>
+      <div id="panel-duplicados" style="margin-top: 1rem;">
+        <div id="duplicados-lista" style="font-size: 0.85rem;">
+          <!-- Se poblará vía JavaScript -->
+        </div>
+      </div>
     </div>
     <div class="panel-card">
       <h6>Folio del expediente</h6>
-      <p>Se genera automáticamente al guardar el caso y se muestra en la confirmación.</p>
+      <p class="text-muted small">Se genera automáticamente al guardar el caso y se muestra en la confirmación.</p>
     </div>
   </div>
 </div>
@@ -143,6 +168,48 @@
         input.value = this.dataset.valor;
       });
     });
+
+    // Detección de duplicados al escribir el nombre
+    const nombreInput = document.querySelector('input[name="nombre_completo"]');
+    const panelDuplicados = document.getElementById('panel-duplicados');
+    const listaDuplicados = document.getElementById('duplicados-lista');
+
+    if (nombreInput && panelDuplicados && listaDuplicados) {
+      let temporizador = null;
+      nombreInput.addEventListener('input', function () {
+        clearTimeout(temporizador);
+        const valor = this.value.trim();
+        if (valor.length < 3) {
+          panelDuplicados.style.display = 'none';
+          listaDuplicados.innerHTML = '';
+          return;
+        }
+        temporizador = setTimeout(async () => {
+          try {
+            const respuesta = await fetch(`/expedientes/buscar-duplicados/?nombre=${encodeURIComponent(valor)}`);
+            const datos = await respuesta.json();
+            if (datos.coincidencias && datos.coincidencias.length > 0) {
+              panelDuplicados.style.display = 'block';
+              let html = '<strong style="color:#92400E;">Posibles expedientes previos:</strong><ul style="margin:0.5rem 0; padding-left:1.2rem;">';
+              datos.coincidencias.forEach(c => {
+                html += `<li style="margin-bottom:0.4rem; font-size:0.85rem;">
+                  <strong>#${c.expediente_reciente || '—'}</strong> · ${c.nombre_completo}<br>
+                  <span style="color:#666;">Edad: ${c.edad} · CURP: ${c.curp} · Tel: ${c.telefono} · Estado: ${c.estado_expediente}</span>
+                </li>`;
+              });
+              html += '</ul>';
+              listaDuplicados.innerHTML = html;
+            } else {
+              panelDuplicados.style.display = 'none';
+              listaDuplicados.innerHTML = '';
+            }
+          } catch (e) {
+            panelDuplicados.style.display = 'none';
+            listaDuplicados.innerHTML = '';
+          }
+        }, 400);
+      });
+    }
   });
 </script>
 {% endblock %}

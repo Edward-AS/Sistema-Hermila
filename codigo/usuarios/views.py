@@ -24,6 +24,11 @@ from django.views.generic import ListView, UpdateView
 from .forms import LoginForm, UsuarioForm
 from .models import Usuario
 
+from expedientes.models import Expediente
+from alertas.models import Alerta
+from direccion.models import AccionEspecial
+from seguimiento.models import SeguimientoAtencion
+
 
 def login_view(request):
     """Pantalla de inicio de sesión (RF-19, P-01).
@@ -86,26 +91,80 @@ def logout_view(request):
 def dashboard(request):
     """Panel principal (Dashboard) filtrado por área (RF-07, P-02).
 
-    Muestra indicadores y alertas activas priorizadas por riesgo (RN-45).
+    Muestra indicadores y alertas activas priorizadas por riesgo, con datos
+    reales de la base de datos.
     """
     area = getattr(request.user, "tipo_area", None)
     es_direccion = area == "Dirección"
 
-    # Contexto base; en Fase 2 se llenan con consultas reales a los modelos.
-    expedientes_activos = Usuario.objects.filter(tipo_area=area).count() if area else 0  # placeholder
+    # Alertas activas
+    alertas_qs = (
+        Alerta.objects.filter(estado="Activa")
+        .select_related("id_expediente__id_mujer")
+        .order_by("-fecha_generacion")[:10]
+    )
+    alertas_activas = alertas_qs.count()
+
+    # Casos inactivos / pendientes de atención
+    casos_inactivos = Alerta.objects.filter(
+        estado="Activa", tipo_alerta="Caso pendiente de atención"
+    ).count()
+
+    # Expedientes activos (no cerrados)
+    expedientes_activos = Expediente.objects.exclude(estado_caso="Cerrado").count()
+
+    # Instrucciones pendientes (acciones de tipo instrucción)
+    instrucciones_pendientes = AccionEspecial.objects.filter(
+        tipo_accion="Dar instrucciones para la atención de una situación de riesgo"
+    ).count()
+
+    # Lista de alertas para mostrar
+    alertas_lista = []
+    for a in alertas_qs:
+        ultimo_seg = (
+            SeguimientoAtencion.objects.filter(id_expediente=a.id_expediente)
+            .order_by("-fecha_atencion", "-no_atencion")
+            .first()
+        )
+        riesgo_vigente = (
+            ultimo_seg.nivel_riesgo
+            if ultimo_seg and ultimo_seg.nivel_riesgo
+            else a.id_expediente.riesgo_inicial
+        )
+        alertas_lista.append({
+            "id_expediente": a.id_expediente.id_expediente,
+            "nombre_mujer": a.id_expediente.id_mujer.nombre_completo if a.id_expediente.id_mujer else "—",
+            "tipo_alerta": a.tipo_alerta,
+            "motivo": a.motivo or "Sin descripción",
+            "nivel_riesgo": riesgo_vigente or "—",
+        })
+
+    # Lista de instrucciones de Dirección recientes
+    instrucciones_qs = AccionEspecial.objects.filter(
+        tipo_accion="Dar instrucciones para la atención de una situación de riesgo"
+    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by("-fecha_hora_accion")[:5]
+
+    instrucciones_lista = []
+    for inst in instrucciones_qs:
+        instrucciones_lista.append({
+            "fecha": inst.fecha_hora_accion,
+            "descripcion": inst.descripcion_instruccion or "Sin descripción",
+            "area": inst.id_usuario_direccion.tipo_area if inst.id_usuario_direccion else "Dirección",
+            "expediente": inst.id_expediente.id_expediente if inst.id_expediente else "—",
+        })
+
     contexto = {
         "usuario": request.user,
         "area": area,
         "area_permisos": getattr(request, "area_permisos", {}),
         "es_direccion": es_direccion,
         "puede_gestionar_usuarios": es_direccion,
-        # Indicadores (placeholder hasta consultas reales en Fase 2)
-        "alertas_activas": 0,
-        "casos_inactivos": 0,
-        "expedientes_activos": 0,
-        "instrucciones_pendientes": 0,
-        # Lista de alertas para el panel priorizado
-        "alertas": [],
+        "alertas_activas": alertas_activas,
+        "casos_inactivos": casos_inactivos,
+        "expedientes_activos": expedientes_activos,
+        "instrucciones_pendientes": instrucciones_pendientes,
+        "alertas": alertas_lista,
+        "instrucciones": instrucciones_lista,
     }
     return render(request, "usuarios/dashboard.html", contexto)
 
@@ -159,7 +218,11 @@ class CuentaCreateView(View):
     def post(self, request):
         form = UsuarioForm(request.POST)
         if form.is_valid():
-            form.save()
+            usuario = form.save(commit=False)
+            # Asignar estado_cuenta = 'Activa' por defecto
+            usuario.estado_cuenta = "Activa"
+            usuario.estado_sesion = "Inactiva"
+            usuario.save()
             messages.success(request, "Cuenta creada correctamente.")
             return redirect("usuarios:cuentas_list")
         return render(request, "usuarios/cuenta_form.html", {"form": form, "accion": "Crear"})

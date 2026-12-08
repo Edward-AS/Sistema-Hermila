@@ -48,6 +48,22 @@ class UsuarioForm(forms.ModelForm):
         help_text="Déjelo en blanco para mantener la contraseña actual.",
     )
 
+    AREAS_CHOICES = [
+        ("Recepción", "Recepción"),
+        ("Trabajo Social", "Trabajo Social"),
+        ("Psicología", "Psicología"),
+        ("Asesoría Jurídica", "Asesoría Jurídica"),
+        ("Personal de canalizaciones", "Personal de canalizaciones"),
+        ("Dirección", "Dirección"),
+    ]
+
+    tipo_area = forms.ChoiceField(
+        label="Rol / Área",
+        choices=AREAS_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        required=True,
+    )
+
     class Meta:
         model = Usuario
         fields = [
@@ -60,7 +76,6 @@ class UsuarioForm(forms.ModelForm):
         widgets = {
             "nombre_empleado": forms.TextInput(attrs={"class": "form-control"}),
             "email": forms.EmailInput(attrs={"class": "form-control"}),
-            "tipo_area": forms.Select(attrs={"class": "form-select"}),
             "estado_cuenta": forms.Select(attrs={"class": "form-select"}),
         }
 

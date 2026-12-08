@@ -8,28 +8,30 @@
       <h2>Buen día, {{ usuario_sesion.nombre_empleado }}</h2>
       <p class="subtitulo">Panel de alertas. {{ area_sesion }} consulta los casos y los canaliza al área responsable.</p>
     </div>
+    {% if area_sesion == 'Recepción' %}
     <a href="{% url 'expedientes:nuevo' %}" class="btn-primario-hermila">
       <i class="bi bi-plus-lg"></i> Registrar nuevo caso
     </a>
+    {% endif %}
   </div>
 </div>
 
 <!-- Tarjetas de indicadores -->
 <div class="row-indicadores">
   <div class="card-indicador">
-    <div class="numero">{{ alertas_activas|default:0 }}</div>
+    <div class="numero">{{ alertas_activas }}</div>
     <div class="etiqueta">Alertas de riesgo</div>
   </div>
   <div class="card-indicador">
-    <div class="numero">{{ casos_inactivos|default:0 }}</div>
+    <div class="numero">{{ casos_inactivos }}</div>
     <div class="etiqueta">Casos inactivos</div>
   </div>
   <div class="card-indicador">
-    <div class="numero">{{ expedientes_activos|default:0 }}</div>
+    <div class="numero">{{ expedientes_activos }}</div>
     <div class="etiqueta">Expedientes activos</div>
   </div>
   <div class="card-indicador">
-    <div class="numero">{{ instrucciones_pendientes|default:0 }}</div>
+    <div class="numero">{{ instrucciones_pendientes }}</div>
     <div class="etiqueta">Instrucciones pendientes</div>
   </div>
 </div>
@@ -97,10 +99,6 @@
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.8rem; color: var(--hermila-muted);">{{ inst.area|default:"Trabajo Social" }} · Exp. {{ inst.expediente|default:"000270" }}</span>
           </div>
-        </div>
-        {% empty %}
-        <div style="text-align: center; padding: 1.5rem;">
-          <p class="text-muted" style="margin: 0; font-size: 0.9rem;">Sin instrucciones pendientes.</p>
         </div>
         {% endfor %}
       {% else %}

@@ -30,10 +30,10 @@
 <!-- Filtros de periodo -->
 <div class="seccion">
   <div class="seccion-body">
-    <form method="get" class="form-grid align-items-end">
+    <form method="get" class="form-grid align-items-end" id="form-reportes">
       <div>
         <label class="form-label-hermila">Periodo de consulta</label>
-        <select class="form-control-hermila" name="periodo">
+        <select class="form-control-hermila" name="periodo" id="periodo">
           <option value="mensual" {% if periodo == 'mensual' %}selected{% endif %}>Mensual</option>
           <option value="trimestral" {% if periodo == 'trimestral' %}selected{% endif %}>Trimestral</option>
           <option value="anual" {% if periodo == 'anual' %}selected{% endif %}>Anual</option>
@@ -42,11 +42,11 @@
       </div>
       <div>
         <label class="form-label-hermila">Desde</label>
-        <input type="date" name="fecha_desde" class="form-control-hermila" value="{{ fecha_desde }}">
+        <input type="date" name="fecha_desde" class="form-control-hermila" id="fecha_desde" value="{{ fecha_desde }}">
       </div>
       <div>
         <label class="form-label-hermila">Hasta</label>
-        <input type="date" name="fecha_hasta" class="form-control-hermila" value="{{ fecha_hasta }}">
+        <input type="date" name="fecha_hasta" class="form-control-hermila" id="fecha_hasta" value="{{ fecha_hasta }}" {% if periodo != 'personalizado' %}disabled{% endif %}>
       </div>
       <div style="display: flex; align-items: end; gap: 0.5rem;">
         <button type="submit" class="btn-primario-hermila">Generar reporte</button>
@@ -93,6 +93,75 @@
   <div class="card-indicador">
     <div class="numero">{{ tiempo_promedio_seguimiento|default:"—" }}</div>
     <div class="etiqueta">Días promedio en seguimiento</div>
+  </div>
+</div>
+
+<!-- Tabla resumen cuantitativa -->
+<div class="seccion">
+  <div class="seccion-body">
+    <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Resumen cuantitativo</h6>
+    <div class="table-responsive">
+      <table class="table-hermila">
+        <thead>
+          <tr>
+            <th style="width:40%">Indicador</th>
+            <th style="width:20%">Cantidad</th>
+            <th style="width:20%">Porcentaje</th>
+            <th style="width:20%">Estado predominante</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Casos totales en el periodo</td>
+            <td>{{ total_casos }}</td>
+            <td>100%</td>
+            <td>{{ estado_predominante|default:"—" }}</td>
+          </tr>
+          <tr>
+            <td>Casos activos / en seguimiento</td>
+            <td>{{ casos_activos|add:casos_en_seguimiento }}</td>
+            <td>{{ pct_activos_seg }}%</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Casos cerrados</td>
+            <td>{{ casos_cerrados }}</td>
+            <td>{{ pct_cerrados }}%</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Casos canalizados</td>
+            <td>{{ casos_canalizado }}</td>
+            <td>{{ pct_canalizado }}%</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Casos inactivos</td>
+            <td>{{ casos_inactivo }}</td>
+            <td>{{ pct_inactivo }}%</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Canalizaciones registradas</td>
+            <td>{{ total_canalizaciones }}</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Casos pendientes de atención</td>
+            <td>{{ casos_pendientes }}</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Tiempo promedio en seguimiento</td>
+            <td>{{ tiempo_promedio_seguimiento|default:"—" }} días</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -156,6 +225,21 @@
 <script src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function(){
+    const periodoSelect = document.getElementById('periodo');
+    const fechaDesde = document.getElementById('fecha_desde');
+    const fechaHasta = document.getElementById('fecha_hasta');
+
+    function toggleFechaHasta() {
+      const esPersonalizado = periodoSelect.value === 'personalizado';
+      fechaHasta.disabled = !esPersonalizado;
+      if (!esPersonalizado) {
+        fechaHasta.value = '';
+      }
+    }
+
+    periodoSelect.addEventListener('change', toggleFechaHasta);
+    toggleFechaHasta();
+
     Chart.defaults.color = '#6B7280';
     Chart.defaults.font.family = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
     Chart.defaults.font.size = 11;
@@ -172,7 +256,6 @@
 
     if (!document.getElementById('estados-labels')) return;
 
-    // Datos inyectados desde Django (json_script)
     const estadosLabels = JSON.parse(document.getElementById('estados-labels').textContent);
     const estadosData = JSON.parse(document.getElementById('estados-data').textContent);
     const violenciaLabels = JSON.parse(document.getElementById('violencia-labels').textContent);

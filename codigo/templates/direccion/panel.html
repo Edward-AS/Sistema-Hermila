@@ -14,6 +14,15 @@
   </div>
 </div>
 
+{% include 'partials/mensajes.html' %}
+
+{% if mensaje_error %}
+<div class="alert alert-danger border-0 mb-3" style="border-radius: 10px;">
+  <i class="bi bi-exclamation-triangle me-1"></i>
+  {{ mensaje_error }}
+</div>
+{% endif %}
+
 <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
   <!-- Nueva instrucción / recurso -->
   <div class="seccion">
@@ -26,6 +35,7 @@
         <li class="nav-item"><button class="nav-link" id="tab-recurso" data-bs-toggle="tab" data-bs-target="#pane-recurso" style="border: none; color: var(--hermila-muted);">Asignar recurso</button></li>
       </ul>
       <div class="tab-content">
+        <!-- Instrucción -->
         <div class="tab-pane fade show active" id="pane-instruccion">
           <form method="post" id="form-instruccion" novalidate>
             {% csrf_token %}
@@ -43,7 +53,12 @@
               </div>
               <div>
                 <label class="form-label-hermila">Folio del expediente</label>
-                <input type="number" name="folio_expediente" class="form-control-hermila" placeholder="Número de expediente" required>
+                <select class="form-control-hermila" name="folio_expediente" required>
+                  <option value="">Seleccione expediente activo</option>
+                  {% for exp in expedientes_activos %}
+                  <option value="{{ exp.id_expediente }}">#{{ exp.id_expediente }} · {{ exp.nombre_mujer }} ({{ exp.nivel_riesgo }})</option>
+                  {% endfor %}
+                </select>
               </div>
               <div class="campo-texto-area">
                 <label class="form-label-hermila">Instrucción</label>
@@ -53,10 +68,35 @@
             <button type="submit" class="btn-primario-hermila" style="margin-top: 1rem;">Enviar instrucción</button>
           </form>
         </div>
+        <!-- Asignar recurso -->
         <div class="tab-pane fade" id="pane-recurso">
-          <div class="alert alert-info border-0" style="border-radius: 10px; background: #EFF6FF; color: #1E3A8A;">
-            <small>Asigne recursos del Instituto al caso (coordinación de personal, tiempo, apoyo logístico).</small>
-          </div>
+          <form method="post" action="{% url 'direccion:asignar_recurso' %}" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+              <div>
+                <label class="form-label-hermila">Tipo de recurso</label>
+                <select class="form-control-hermila" name="tipo_recurso" required>
+                  <option value="">Seleccione tipo de recurso</option>
+                  <option>Coordinar la intervención de recursos del Instituto</option>
+                  <option>Autorizar una acción excepcional</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label-hermila">Folio del expediente</label>
+                <select class="form-control-hermila" name="folio_expediente" required>
+                  <option value="">Seleccione expediente activo</option>
+                  {% for exp in expedientes_activos %}
+                  <option value="{{ exp.id_expediente }}">#{{ exp.id_expediente }} · {{ exp.nombre_mujer }} ({{ exp.nivel_riesgo }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="campo-texto-area">
+                <label class="form-label-hermila">Descripción del recurso</label>
+                <textarea name="descripcion" class="form-control-hermila" rows="4" required placeholder="Describa el recurso asignado"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn-primario-hermila" style="margin-top: 1rem;">Asignar recurso</button>
+          </form>
         </div>
       </div>
     </div>

@@ -23,9 +23,9 @@
         <p class="mb-1"><strong>Solicitante:</strong> {{ solicitud.id_usuario.nombre_empleado }} ({{ solicitud.id_usuario.tipo_area }})</p>
         <p class="mb-1"><strong>Expediente:</strong> #{{ solicitud.id_expediente_id }}</p>
         <p class="mb-1"><strong>Información solicitada:</strong> {{ solicitud.info_solicitada }}</p>
-        <p class="mb-0"><strong>Motivo:</strong> {{ solicitud.motivo_solicitud }}</p>
+        <p class="mb-1"><strong>Motivo de la solicitud:</strong> {{ solicitud.motivo_solicitud }}</p>
         {% if solicitud.observacion_adicional %}
-        <p class="mb-0"><strong>Observaciones:</strong> {{ solicitud.observacion_adicional }}</p>
+        <p class="mb-0"><strong>Observaciones adicionales:</strong> {{ solicitud.observacion_adicional }}</p>
         {% endif %}
         <p class="mb-0 text-muted small"><strong>Fecha de solicitud:</strong> {{ solicitud.fecha_hora_solicitud|date:"d/m/Y H:i" }}</p>
       </div>
@@ -35,31 +35,30 @@
       {% csrf_token %}
       <div class="form-group">
         <label class="form-label-hermila">Decisión <span class="req">*</span></label>
-        <div style="display: flex; gap: 1rem;">
-          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-            <input type="radio" name="decision" value="aprobar" required> Autorizar acceso temporal
-          </label>
-          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-            <input type="radio" name="decision" value="rechazar"> Rechazar solicitud
-          </label>
+        <input type="hidden" name="decision" value="{{ decision_actual }}">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <input type="radio" name="decision" value="aprobar" id="opt-aprobar" {% if decision_actual == 'aprobar' %}checked{% endif %} disabled>
+          <label for="opt-aprobar" style="cursor: not-allowed;">Autorizar acceso temporal</label>
+          <input type="radio" name="decision" value="rechazar" id="opt-rechazar" {% if decision_actual == 'rechazar' %}checked{% endif %} disabled>
+          <label for="opt-rechazar" style="cursor: not-allowed;">Rechazar solicitud</label>
         </div>
+        <p class="form-note">La decisión ya fue preseleccionada desde el listado. Solo confirme el motivo y (si aprueba) la fecha límite.</p>
       </div>
       <div class="form-group">
         <label class="form-label-hermila">Motivo de la decisión <span class="req">*</span></label>
         <textarea name="motivo_decision" class="form-control-hermila" required rows="3"
-                  placeholder="Explique por qué aprueba o rechaza la solicitud."></textarea>
+                  placeholder="Explique por qué aprueba o rechaza la solicitud.">{{ motivo_decision_prellenado|default:'' }}</textarea>
       </div>
-      <div id="campos-aprobacion" style="display: none;">
-        <div class="form-group">
-          <label class="form-label-hermila">Periodo autorizado <span class="req">*</span></label>
-          <input type="text" name="periodo_autorizado" class="form-control-hermila"
-                 placeholder="Ej. 24 horas, 7 días, 30 días" required>
-        </div>
+      {% if decision_actual == 'aprobar' %}
+      <div id="campos-aprobacion" style="display: block;">
         <div class="form-group">
           <label class="form-label-hermila">Fecha y hora límite de acceso <span class="req">*</span></label>
-          <input type="datetime-local" name="fecha_hora_fin_acceso" class="form-control-hermila" required>
+          <input type="datetime-local" name="fecha_hora_fin_acceso" class="form-control-hermila"
+                 value="{{ fecha_limite_prellenada|default:'' }}" required>
+          <p class="form-note">El periodo autorizado se calculará automáticamente a partir de esta fecha límite.</p>
         </div>
       </div>
+      {% endif %}
       <div class="d-grid gap-2 mt-4">
         <button type="submit" class="btn-primario-hermila">Guardar decisión</button>
         <a href="{% url 'accesos_excepcionales:lista' %}" class="btn-secundario">Cancelar</a>
@@ -68,21 +67,4 @@
   </div>
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const decisionRadios = document.querySelectorAll('input[name="decision"]');
-    const camposAprobacion = document.getElementById('campos-aprobacion');
-
-    function toggleCampos() {
-      const aprobado = document.querySelector('input[name="decision"]:checked').value === 'aprobar';
-      camposAprobacion.style.display = aprobado ? 'block' : 'none';
-      // Quitar required si no se muestran
-      const inputs = camposAprobacion.querySelectorAll('input');
-      inputs.forEach(input => input.required = aprobado);
-    }
-
-    decisionRadios.forEach(radio => radio.addEventListener('change', toggleCampos));
-    toggleCampos();
-  });
-</script>
 {% endblock %}

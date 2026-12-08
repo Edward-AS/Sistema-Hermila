@@ -1,5 +1,7 @@
 """Vistas del dominio accesos excepcionales (RF-15)."""
 
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -123,6 +125,11 @@ def resolver_solicitud(request, no_solicitud, id_expediente):
         estado="Pendiente",
     )
 
+    # Detectar decisión desde la URL para enfocar la vista
+    decision_url = request.GET.get("decision", "aprobar")
+    if decision_url not in ("aprobar", "rechazar"):
+        decision_url = "aprobar"
+
     if request.method == "POST":
         decision = request.POST.get("decision")
         motivo_decision = request.POST.get("motivo_decision", "").strip()
@@ -139,13 +146,43 @@ def resolver_solicitud(request, no_solicitud, id_expediente):
         solicitud.motivo_decision = motivo_decision
 
         if decision == "aprobar":
-            if not periodo_autorizado or not fecha_hora_fin:
-                messages.error(request, "Para aprobar debe indicar el periodo autorizado y la fecha/hora límite de acceso.")
+            if not fecha_hora_fin:
+                messages.error(request, "Para aprobar debe indicar la fecha y hora límite de acceso.")
                 return redirect("accesos_excepcionales:resolver", no_solicitud=no_solicitud, id_expediente=id_expediente)
-            solicitud.periodo_autorizado = periodo_autorizado
-            solicitud.fecha_hora_fin_acceso = fecha_hora_fin
+
+            # Validar que la fecha límite sea futura (compatible con USE_TZ True o False)
+            ahora = timezone.now()
+            fecha_fin_dt = timezone.datetime.fromisoformat(fecha_hora_fin)
+            if timezone.is_aware(ahora) and timezone.is_naive(fecha_fin_dt):
+                fecha_fin_dt = timezone.make_aware(fecha_fin_dt)
+            elif timezone.is_naive(ahora) and timezone.is_aware(fecha_fin_dt):
+                fecha_fin_dt = timezone.make_naive(fecha_fin_dt)
+
+            if fecha_fin_dt <= ahora:
+                messages.error(request, "La fecha y hora límite debe ser posterior a la fecha actual.")
+                return redirect("accesos_excepcionales:resolver", no_solicitud=no_solicitud, id_expediente=id_expediente)
+
+            # Calcular periodo_autorizado automáticamente desde ahora hasta fecha_limite
+            delta = fecha_fin_dt - ahora
+            total_segundos = int(delta.total_seconds())
+            dias = total_segundos // 86400
+            horas = (total_segundos % 86400) // 3600
+            minutos = (total_segundos % 3600) // 60
+            partes = []
+            if dias > 0:
+                partes.append(f"{dias} días" if dias > 1 else f"{dias} día")
+            if horas > 0:
+                partes.append(f"{horas} horas" if horas > 1 else f"{horas} hora")
+            if minutos > 0 or not partes:
+                partes.append(f"{minutos} minutos" if minutos > 1 else f"{minutos} minuto")
+            periodo_calculado = ", ".join(partes) if partes else "menos de un minuto"
+
+            solicitud.periodo_autorizado = periodo_calculado
+            solicitud.fecha_hora_fin_acceso = fecha_fin_dt
             messages.success(request, "Solicitud aprobada. El acceso temporal queda vigente hasta la fecha límite indicada.")
         else:
+            solicitud.periodo_autorizado = None
+            solicitud.fecha_hora_fin_acceso = None
             messages.success(request, "Solicitud rechazada. La información restringida permanece bloqueada.")
 
         solicitud.save()
@@ -157,5 +194,8 @@ def resolver_solicitud(request, no_solicitud, id_expediente):
         {
             "solicitud": solicitud,
             "area": getattr(request.user, "tipo_area", None),
+            "decision_actual": decision_url,
+            "motivo_decision_prellenado": solicitud.motivo_decision or "",
+            "fecha_limite_prellenada": solicitud.fecha_hora_fin_acceso.strftime("%Y-%m-%dT%H:%M") if solicitud.fecha_hora_fin_acceso else "",
         },
     )

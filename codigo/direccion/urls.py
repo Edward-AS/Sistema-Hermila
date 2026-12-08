@@ -8,5 +8,6 @@ app_name = "direccion"
 
 urlpatterns = [
     path("", views.panel_direccion, name="panel"),
+    path("asignar-recurso/", views.asignar_recurso, name="asignar_recurso"),
     path("reportes/", views.reportes_estadisticos, name="reportes"),
 ]

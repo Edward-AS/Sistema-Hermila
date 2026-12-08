@@ -21,6 +21,8 @@
   </div>
 </div>
 
+{% include 'partials/mensajes.html' %}
+
 <!-- Solicitudes pendientes -->
 <div class="seccion">
   <div class="seccion-header">
@@ -47,7 +49,7 @@
             <td>{{ s.fecha_hora_solicitud|date:"d/m/Y H:i" }}</td>
             <td>
               {% if es_direccion %}
-                <a href="{% url 'accesos_excepcionales:resolver' s.no_solicitud s.id_expediente_id %}" class="btn-alerta primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; margin-right: 0.3rem;">Autorizar</a>
+                <a href="{% url 'accesos_excepcionales:resolver' s.no_solicitud s.id_expediente_id %}?decision=aprobar" class="btn-alerta primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; margin-right: 0.3rem;">Autorizar</a>
                 <a href="{% url 'accesos_excepcionales:resolver' s.no_solicitud s.id_expediente_id %}?decision=rechazar" class="btn-alerta" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Rechazar</a>
               {% else %}
                 <span class="badge" style="background: #E5E7EB; color: #6B7280; font-size: 0.8rem;">Espera resolución</span>
