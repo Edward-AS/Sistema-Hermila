@@ -572,3 +572,18 @@ body {
   .sidebar-hermila { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--hermila-border); }
   .main-content { padding: 1rem; }
 }
+
+/* Pestañas en detalle de expediente */
+.nav-tabs .nav-link {
+  color: var(--hermila-muted);
+  font-weight: 500;
+  border-radius: 0;
+}
+.nav-tabs .nav-link:hover {
+  color: var(--hermila-purple-dark);
+}
+.nav-tabs .nav-link.active {
+  color: var(--hermila-purple-dark) !important;
+  font-weight: 700 !important;
+  background: var(--hermila-purple-light);
+}

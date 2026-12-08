@@ -54,30 +54,32 @@ def reportes_estadisticos(request):
 
     Exclusivo para Dirección / Coordinación.
     Calcula métricas agregadas y anónimas (sin datos personales) considerando
-    expedientes activos y cerrados, con filtro por periodo.
+    expedientes activos y cerrados, con filtro opcional por periodo.
     """
-    periodo = request.GET.get("periodo", "mensual")
+    periodo = request.GET.get("periodo", "")
     fecha_desde = request.GET.get("fecha_desde") or ""
     fecha_hasta = request.GET.get("fecha_hasta") or ""
     error_fecha = None
 
-    # Validar rango de fechas para periodo personalizado
+    # Validar rango de fechas antes de cualquier consulta
     if periodo == "personalizado":
         if fecha_desde and fecha_hasta:
             if fecha_desde > fecha_hasta:
-                error_fecha = "La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'."
+                error_fecha = "El rango de fechas no es válido: la fecha de inicio debe ser anterior o igual a la fecha final."
         elif fecha_desde or fecha_hasta:
             error_fecha = "Para el periodo personalizado debe especificar ambas fechas."
 
-    # Construir queryset base de expedientes con filtro de fecha
-    hoy = timezone.now().date()
+    # Construir queryset base de expedientes (todos, activos y cerrados)
     expedientes = Expediente.objects.all()
 
+    # Aplicar filtro de fecha solo cuando se especifica un periodo concreto
     if periodo == "mensual":
+        hoy = timezone.now().date()
         inicio = hoy.replace(day=1)
         fin = hoy.replace(day=monthrange(hoy.year, hoy.month)[1])
         expedientes = expedientes.filter(fecha_primera_atencion__range=[inicio, fin])
     elif periodo == "trimestral":
+        hoy = timezone.now().date()
         trimestre = (hoy.month - 1) // 3
         mes_inicio = trimestre * 3 + 1
         mes_fin = mes_inicio + 2
@@ -85,6 +87,7 @@ def reportes_estadisticos(request):
         fin = hoy.replace(month=mes_fin, day=monthrange(hoy.year, mes_fin)[1])
         expedientes = expedientes.filter(fecha_primera_atencion__range=[inicio, fin])
     elif periodo == "anual":
+        hoy = timezone.now().date()
         inicio = hoy.replace(month=1, day=1)
         fin = hoy.replace(month=12, day=31)
         expedientes = expedientes.filter(fecha_primera_atencion__range=[inicio, fin])

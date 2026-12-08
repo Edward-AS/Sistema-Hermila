@@ -104,14 +104,24 @@ def crear_solicitud(request):
 
 
 @login_required
-def resolver_solicitud(request, pk):
-    """Aprobar o rechazar una solicitud (solo Dirección / Coordinación)."""
+def resolver_solicitud(request, no_solicitud, id_expediente):
+    """Aprobar o rechazar una solicitud (solo Dirección / Coordinación).
+
+    Filtra explícitamente por ambos campos de la CompositePrimaryKey
+    (no_solicitud, id_expediente) para garantizar que el UPDATE afecte
+    la fila correcta en MySQL.
+    """
     if not _es_direccion(request.user):
         messages.error(request, "Solo el personal de Dirección puede evaluar solicitudes de acceso excepcional.")
         return redirect("accesos_excepcionales:lista")
 
-    # Buscar por no_solicitud y estado Pendiente (CompositePrimaryKey usa no_solicitud + id_expediente)
-    solicitud = get_object_or_404(SolicitudAcceso, no_solicitud=pk, estado="Pendiente")
+    # Buscar usando ambos campos de la CompositePrimaryKey
+    solicitud = get_object_or_404(
+        SolicitudAcceso,
+        no_solicitud=no_solicitud,
+        id_expediente=id_expediente,
+        estado="Pendiente",
+    )
 
     if request.method == "POST":
         decision = request.POST.get("decision")
@@ -121,7 +131,7 @@ def resolver_solicitud(request, pk):
 
         if not decision or not motivo_decision:
             messages.error(request, "Debe seleccionar una decisión y escribir el motivo.")
-            return redirect("accesos_excepcionales:resolver", pk=pk)
+            return redirect("accesos_excepcionales:resolver", no_solicitud=no_solicitud, id_expediente=id_expediente)
 
         solicitud.estado = "Aprobada" if decision == "aprobar" else "Rechazada"
         solicitud.id_usuario_direccion = request.user
@@ -131,7 +141,7 @@ def resolver_solicitud(request, pk):
         if decision == "aprobar":
             if not periodo_autorizado or not fecha_hora_fin:
                 messages.error(request, "Para aprobar debe indicar el periodo autorizado y la fecha/hora límite de acceso.")
-                return redirect("accesos_excepcionales:resolver", pk=pk)
+                return redirect("accesos_excepcionales:resolver", no_solicitud=no_solicitud, id_expediente=id_expediente)
             solicitud.periodo_autorizado = periodo_autorizado
             solicitud.fecha_hora_fin_acceso = fecha_hora_fin
             messages.success(request, "Solicitud aprobada. El acceso temporal queda vigente hasta la fecha límite indicada.")

@@ -1,7 +1,9 @@
 """Vistas del dominio expedientes (backend base)."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, get_object_or_404
+from django.db import transaction
+from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 
 from .models import (
@@ -40,19 +42,164 @@ def lista_expedientes(request):
     )
 
 
+TIPOS_VIOLENCIA = [
+    "Psicológica", "Física", "Sexual", "Económica",
+    "Patrimonial", "Otro", "No especificado / Por determinar",
+]
+
 @login_required
 def nuevo_expediente(request):
-    """Vista de formulario para registro de nuevo caso (RF-01, P-04).
+    """Vista para registro de nuevo caso (RF-01, P-04).
 
-    En Fase 2 se conectará al servicio de creación que valida los 6 campos
-    obligatorios, detecta duplicados (RF-03) y asigna folio único (RF-08).
+    Maneja GET (mostrar formulario) y POST (guardar expediente con validación y transacción).
     """
+    
+    if request.method == "POST":
+        return _procesar_nuevo_expediente(request)
+
     fecha_hoy = timezone.now().date()
     return render(
         request,
         "expedientes/nuevo.html",
-        {"fecha_hoy": fecha_hoy, "area": getattr(request.user, "tipo_area", None)},
+        {
+            "fecha_hoy": fecha_hoy, 
+            "area": getattr(request.user, "tipo_area", None),
+            "tipos_violencia": TIPOS_VIOLENCIA,
+        },
     )
+
+
+def _procesar_nuevo_expediente(request):
+    """Procesa la creación de un nuevo expediente con validación y transacción atómica."""
+    # Obtener datos del POST
+    nombre_completo = request.POST.get("nombre_completo", "").strip()
+    fecha_primera_atencion = request.POST.get("fecha_primera_atencion", "").strip()
+    motivo_ayuda = request.POST.get("motivo_ayuda", "").strip()
+    curp = request.POST.get("curp", "").strip() or None
+    telefono = request.POST.get("telefono", "").strip() or None
+    domicilio = request.POST.get("domicilio", "").strip() or None
+
+    # Tipo de violencia (múltiple)
+    tipos_violencia = request.POST.getlist("tipo_violencia")
+    info_adicional_violencia = request.POST.get("info_adicional_violencia", "").strip() or None
+
+    riesgo_inicial = request.POST.get("riesgo_inicial", "").strip()
+    registrado_por = request.POST.get("registrado_por", "").strip()
+    motivos_riesgo_inicial = request.POST.get("motivos_riesgo_inicial", "").strip() or None
+    descripcion_sucesos = request.POST.get("descripcion_sucesos", "").strip() or None
+    inicio_agresion = request.POST.get("inicio_agresion", "").strip() or None
+
+    # Validaciones de negocio
+    errores = []
+
+    if not nombre_completo:
+        errores.append("El nombre completo de la mujer es obligatorio.")
+    if not fecha_primera_atencion:
+        errores.append("La fecha de primera atención es obligatoria.")
+    if not motivo_ayuda:
+        errores.append("El motivo general de ayuda es obligatorio.")
+    if not tipos_violencia:
+        errores.append("Debe seleccionar al menos un tipo de violencia.")
+    if "No especificado / Por determinar" in tipos_violencia and len(tipos_violencia) > 1:
+        errores.append("La opción 'No especificado / Por determinar' es excluyente y no se puede combinar con otros tipos.")
+    if "Otro" in tipos_violencia and not info_adicional_violencia:
+        errores.append("Si selecciona 'Otro' en tipo de violencia, debe especificar información adicional.")
+    if not riesgo_inicial:
+        errores.append("La valoración inicial de riesgo es obligatoria.")
+    if not registrado_por:
+        errores.append("La persona que registra es obligatoria.")
+
+    # Validar que el usuario sea de Recepción
+    area_usuario = getattr(request.user, "tipo_area", None)
+    if area_usuario != "Recepción":
+        errores.append("Solo el personal de Recepción puede registrar la apertura de un expediente.")
+
+    if errores:
+        for error in errores:
+            messages.error(request, error)
+        fecha_hoy = timezone.now().date()
+        return render(
+            request,
+            "expedientes/nuevo.html",
+            {
+                "fecha_hoy": fecha_hoy,
+                "area": area_usuario,
+                "datos_capturados": request.POST,
+                "tipos_violencia": TIPOS_VIOLENCIA,
+            },
+        )
+
+    try:
+        with transaction.atomic():
+            # 1. Crear o recuperar la Mujer (buscar por nombre completo exacto)
+            mujer = Mujer.objects.filter(nombre_completo=nombre_completo).first()
+            if not mujer:
+                mujer = Mujer.objects.create(
+                    nombre_completo=nombre_completo,
+                    curp=curp,
+                    telefono=telefono,
+                    domicilio=domicilio,
+                )
+            else:
+                # Actualizar campos opcionales si se proporcionaron y estaban vacíos
+                cambios = False
+                if curp and not mujer.curp:
+                    mujer.curp = curp
+                    cambios = True
+                if telefono and not mujer.telefono:
+                    mujer.telefono = telefono
+                    cambios = True
+                if domicilio and not mujer.domicilio:
+                    mujer.domicilio = domicilio
+                    cambios = True
+                if cambios:
+                    mujer.save()
+
+            # 2. Obtener el usuario de Recepción autenticado
+            usuario_recepcion = request.user
+
+            # 3. Crear el Expediente (el folio id_expediente se asigna automático por AutoField)
+            expediente = Expediente.objects.create(
+                id_mujer=mujer,
+                id_usuario_recepcion=usuario_recepcion,
+                motivo_ayuda=motivo_ayuda,
+                riesgo_inicial=riesgo_inicial,
+                fecha_primera_atencion=fecha_primera_atencion,
+                motivos_riesgo_inicial=motivos_riesgo_inicial,
+                descripcion_sucesos=descripcion_sucesos,
+                estado_caso="Activo",  # Según ENUM real de MySQL
+                inicio_agresion=inicio_agresion,
+            )
+
+            # 4. Guardar Violencia_Expediente con CompositePrimaryKey(clave_violencia, id_expediente)
+            for indice, tipo_violencia in enumerate(tipos_violencia, start=1):
+                info_adicional = info_adicional_violencia if tipo_violencia == "Otro" else None
+                ViolenciaExpediente.objects.create(
+                    clave_violencia=indice,
+                    id_expediente=expediente,
+                    tipo_violencia=tipo_violencia,
+                    info_adicional_violencia=info_adicional,
+                )
+
+            messages.success(
+                request,
+                f"Expediente registrado correctamente. Folio asignado: #{expediente.id_expediente}",
+            )
+            return redirect("expedientes:detalle", pk=expediente.id_expediente)
+
+    except Exception as e:
+        messages.error(request, f"Error al guardar el expediente: {str(e)}")
+        fecha_hoy = timezone.now().date()
+        return render(
+            request,
+            "expedientes/nuevo.html",
+            {
+                "fecha_hoy": fecha_hoy,
+                "area": area_usuario,
+                "datos_capturados": request.POST,
+                "tipos_violencia": TIPOS_VIOLENCIA,
+            },
+        )
 
 
 @login_required

@@ -22,32 +22,33 @@
         <h5>Identificación y primer contacto</h5>
       </div>
       <div class="seccion-body">
+        {% include 'partials/mensajes.html' %}
         <form method="post" id="form-nuevo-caso" novalidate>
           {% csrf_token %}
           <div class="form-grid">
             <div class="campo-texto-area">
               <label class="form-label-hermila">Nombre completo <span class="req">*</span></label>
-              <input type="text" name="nombre_completo" class="form-control-hermila" required placeholder="Ej. Ana María Torres">
+              <input type="text" name="nombre_completo" class="form-control-hermila" required placeholder="Ej. Ana María Torres" value="{{ datos_capturados.nombre_completo|default:'' }}">
             </div>
             <div style="grid-column: span 2;">
               <label class="form-label-hermila">Fecha de primera atención <span class="req">*</span></label>
-              <input type="date" name="fecha_primera_atencion" class="form-control-hermila" required value="{{ fecha_hoy|date:'Y-m-d' }}">
+              <input type="date" name="fecha_primera_atencion" class="form-control-hermila" required value="{{ datos_capturados.fecha_primera_atencion|default:fecha_hoy|date:'Y-m-d' }}">
             </div>
             <div>
               <label class="form-label-hermila">Teléfono (opcional)</label>
-              <input type="text" name="telefono" class="form-control-hermila" placeholder="10 dígitos">
+              <input type="text" name="telefono" class="form-control-hermila" placeholder="10 dígitos" value="{{ datos_capturados.telefono|default:'' }}">
             </div>
             <div>
               <label class="form-label-hermila">Edad (opcional)</label>
-              <input type="text" name="edad" class="form-control-hermila" placeholder="p. ej. 34">
+              <input type="text" name="edad" class="form-control-hermila" placeholder="p. ej. 34" value="{{ datos_capturados.edad|default:'' }}">
             </div>
             <div>
               <label class="form-label-hermila">Colonia (opcional)</label>
-              <input type="text" name="colonia" class="form-control-hermila" placeholder="p. ej. Centro">
+              <input type="text" name="colonia" class="form-control-hermila" placeholder="p. ej. Centro" value="{{ datos_capturados.colonia|default:'' }}">
             </div>
             <div class="campo-texto-area">
               <label class="form-label-hermila">Persona que registra <span class="req">*</span></label>
-              <input type="text" name="registrado_por" class="form-control-hermila" required value="{{ usuario_sesion.nombre_empleado }} - {{ area_sesion }} (desde la cuenta activa)" readonly>
+              <input type="text" name="registrado_por" class="form-control-hermila" required value="{{ datos_capturados.registrado_por|default:usuario_sesion.nombre_empleado }} - {{ area_sesion }} (desde la cuenta activa)" readonly>
               <p class="form-note">El sistema registra automáticamente a la persona responsable.</p>
             </div>
           </div>
@@ -61,31 +62,34 @@
             <div class="form-grid">
               <div class="campo-texto-area">
                 <label class="form-label-hermila">Motivo general de ayuda <span class="req">*</span></label>
-                <textarea name="motivo_ayuda" class="form-control-hermila" required rows="3" placeholder="Describa el motivo general de ayuda..."></textarea>
+                <textarea name="motivo_ayuda" class="form-control-hermila" required rows="3" placeholder="Describa el motivo general de ayuda...">{{ datos_capturados.motivo_ayuda|default:'' }}</textarea>
               </div>
               <div class="campo-texto-area">
                 <label class="form-label-hermila">Tipo de violencia inicial <span class="req">*</span></label>
                 <div class="tags-container">
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Psicológica"> Psicológica</label>
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Física"> Física</label>
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Sexual"> Sexual</label>
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Económica"> Económica</label>
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Patrimonial"> Patrimonial</label>
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="Otro"> Otro</label>
-                  <label class="tag-violencia"><input type="checkbox" name="tipo_violencia" value="No especificado / Por determinar"> No especificado / Por determinar</label>
+                  {% for tipo in tipos_violencia %}
+                  <label class="tag-violencia{% if tipo in datos_capturados.tipo_violencia %} seleccionado{% endif %}">
+                    <input type="checkbox" name="tipo_violencia" value="{{ tipo }}"{% if tipo in datos_capturados.tipo_violencia %} checked{% endif %}> {{ tipo }}
+                  </label>
+                  {% endfor %}
                 </div>
                 <p class="form-note">Seleccione al menos una opción. "No especificado / Por determinar" es excluyente.</p>
+              </div>
+
+              <div class="campo-texto-area {% if 'Otro' not in datos_capturados.tipo_violencia %}campo-adicional-condicional{% endif %}" id="tipo_violencia_adicional">
+                <label class="form-label-hermila">Información adicional (obligatorio si eligió "Otro")</label>
+                <input type="text" name="info_adicional_violencia" class="form-control-hermila" placeholder="Especifique el tipo de violencia" value="{{ datos_capturados.info_adicional_violencia|default:'' }}">
               </div>
             </div>
 
             <div style="margin-top: 1rem;">
               <label class="form-label-hermila">Valoración inicial de riesgo <span class="req">*</span></label>
               <div class="riesgo-options">
-                <button type="button" class="btn-riesgo" data-valor="Bajo">Bajo</button>
-                <button type="button" class="btn-riesgo active" data-valor="Medio">Medio</button>
-                <button type="button" class="btn-riesgo" data-valor="Alto">Alto</button>
+                <button type="button" class="btn-riesgo {% if datos_capturados.riesgo_inicial == 'Bajo' %}active{% endif %}" data-valor="Bajo">Bajo</button>
+                <button type="button" class="btn-riesgo {% if datos_capturados.riesgo_inicial == 'Medio' %}active{% elif not datos_capturados.riesgo_inicial %}active{% endif %}" data-valor="Medio">Medio</button>
+                <button type="button" class="btn-riesgo {% if datos_capturados.riesgo_inicial == 'Alto' %}active{% endif %}" data-valor="Alto">Alto</button>
               </div>
-              <input type="hidden" name="riesgo_inicial" value="Medio" id="riesgo-inicial-input">
+              <input type="hidden" name="riesgo_inicial" value="{{ datos_capturados.riesgo_inicial|default:'Medio' }}" id="riesgo-inicial-input">
               <p class="form-note">Seleccione el nivel de riesgo inicial.</p>
             </div>
 

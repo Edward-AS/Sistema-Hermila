@@ -211,7 +211,7 @@ class ViolenciaExpediente(models.Model):
             ("No especificado / Por determinar", "No especificado / Por determinar"),
         ],
     )
-    info_adicional = models.CharField(max_length=500, null=True, blank=True)
+    info_adicional_violencia = models.CharField(max_length=500, null=True, blank=True)
 
     class Meta:
         managed = False
