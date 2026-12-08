@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Reportes estadísticos · Hermila{% endblock %}
 
 {% block content %}
@@ -19,6 +20,13 @@
   <strong>Datos agregados y anónimos:</strong> Los reportes muestran exclusivamente información cuantitativa. No se exponen nombres, teléfonos, CURP ni ningún dato personal que identifique a las usuarias.
 </div>
 
+{% if error_fecha %}
+<div class="alert alert-danger border-0 mb-4" style="border-radius: 10px;">
+  <i class="bi bi-exclamation-triangle me-1"></i>
+  {{ error_fecha }}
+</div>
+{% endif %}
+
 <!-- Filtros de periodo -->
 <div class="seccion">
   <div class="seccion-body">
@@ -26,19 +34,19 @@
       <div>
         <label class="form-label-hermila">Periodo de consulta</label>
         <select class="form-control-hermila" name="periodo">
-          <option value="mensual">Mensual</option>
-          <option value="trimestral">Trimestral</option>
-          <option value="anual">Anual</option>
-          <option value="personalizado">Personalizado</option>
+          <option value="mensual" {% if periodo == 'mensual' %}selected{% endif %}>Mensual</option>
+          <option value="trimestral" {% if periodo == 'trimestral' %}selected{% endif %}>Trimestral</option>
+          <option value="anual" {% if periodo == 'anual' %}selected{% endif %}>Anual</option>
+          <option value="personalizado" {% if periodo == 'personalizado' %}selected{% endif %}>Personalizado</option>
         </select>
       </div>
       <div>
         <label class="form-label-hermila">Desde</label>
-        <input type="date" name="fecha_desde" class="form-control-hermila">
+        <input type="date" name="fecha_desde" class="form-control-hermila" value="{{ fecha_desde }}">
       </div>
       <div>
         <label class="form-label-hermila">Hasta</label>
-        <input type="date" name="fecha_hasta" class="form-control-hermila">
+        <input type="date" name="fecha_hasta" class="form-control-hermila" value="{{ fecha_hasta }}">
       </div>
       <div style="display: flex; align-items: end; gap: 0.5rem;">
         <button type="submit" class="btn-primario-hermila">Generar reporte</button>
@@ -51,20 +59,40 @@
 <!-- Tarjetas de indicadores -->
 <div class="row-indicadores">
   <div class="card-indicador">
-    <div class="numero">{{ total_casos|default:0 }}</div>
+    <div class="numero">{{ total_casos }}</div>
     <div class="etiqueta">Casos totales</div>
   </div>
   <div class="card-indicador">
-    <div class="numero">{{ casos_activos|default:0 }}</div>
-    <div class="etiqueta">Activos / En seguimiento</div>
+    <div class="numero">{{ casos_activos }}</div>
+    <div class="etiqueta">Activos</div>
   </div>
   <div class="card-indicador">
-    <div class="numero">{{ casos_cerrados|default:0 }}</div>
+    <div class="numero">{{ casos_en_seguimiento }}</div>
+    <div class="etiqueta">En seguimiento</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_canalizado }}</div>
+    <div class="etiqueta">Canalizados</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_inactivo }}</div>
+    <div class="etiqueta">Inactivos</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ casos_cerrados }}</div>
     <div class="etiqueta">Cerrados</div>
   </div>
   <div class="card-indicador">
-    <div class="numero">{{ casos_canalizados|default:0 }}</div>
-    <div class="etiqueta">Canalizados</div>
+    <div class="numero">{{ casos_pendientes }}</div>
+    <div class="etiqueta">Pendientes de atención</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ total_canalizaciones }}</div>
+    <div class="etiqueta">Canalizaciones</div>
+  </div>
+  <div class="card-indicador">
+    <div class="numero">{{ tiempo_promedio_seguimiento|default:"—" }}</div>
+    <div class="etiqueta">Días promedio en seguimiento</div>
   </div>
 </div>
 
@@ -73,10 +101,10 @@
   <div class="col-md-6">
     <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
       <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
-        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Casos por mes</h6>
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Casos por estado</h6>
       </div>
       <div class="card-body" style="padding: 1.25rem;">
-        <canvas id="graficaCasosMes" height="140"></canvas>
+        <canvas id="graficaEstados" height="140"></canvas>
       </div>
     </div>
   </div>
@@ -93,7 +121,7 @@
   <div class="col-md-6">
     <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
       <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
-        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Nivel de riesgo (casos activos)</h6>
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Nivel de riesgo</h6>
       </div>
       <div class="card-body" style="padding: 1.25rem;">
         <canvas id="graficaRiesgo" height="140"></canvas>
@@ -103,10 +131,20 @@
   <div class="col-md-6">
     <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
       <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
-        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Atenciones por área</h6>
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Tipos de atención</h6>
       </div>
       <div class="card-body" style="padding: 1.25rem;">
         <canvas id="graficaAtencionesArea" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
+      <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
+        <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Resultados de canalización</h6>
+      </div>
+      <div class="card-body" style="padding: 1.25rem;">
+        <canvas id="graficaCanalizaciones" height="140"></canvas>
       </div>
     </div>
   </div>
@@ -132,22 +170,53 @@
       }, opciones || {}));
     }
 
-    crearGrafica('graficaCasosMes', 'bar', {
-      labels: [],
-      datasets: [{ label: 'Casos', data: [], backgroundColor: '#5B2C6F' }]
+    if (!document.getElementById('estados-labels')) return;
+
+    // Datos inyectados desde Django (json_script)
+    const estadosLabels = JSON.parse(document.getElementById('estados-labels').textContent);
+    const estadosData = JSON.parse(document.getElementById('estados-data').textContent);
+    const violenciaLabels = JSON.parse(document.getElementById('violencia-labels').textContent);
+    const violenciaData = JSON.parse(document.getElementById('violencia-data').textContent);
+    const riesgoLabels = JSON.parse(document.getElementById('riesgo-labels').textContent);
+    const riesgoData = JSON.parse(document.getElementById('riesgo-data').textContent);
+    const atencionLabels = JSON.parse(document.getElementById('atencion-labels').textContent);
+    const atencionData = JSON.parse(document.getElementById('atencion-data').textContent);
+    const canalizacionLabels = JSON.parse(document.getElementById('canalizacion-labels').textContent);
+    const canalizacionData = JSON.parse(document.getElementById('canalizacion-data').textContent);
+
+    crearGrafica('graficaEstados', 'bar', {
+      labels: estadosLabels,
+      datasets: [{ label: 'Casos', data: estadosData, backgroundColor: '#5B2C6F' }]
     });
     crearGrafica('graficaTiposViolencia', 'pie', {
-      labels: [],
-      datasets: [{ data: [], backgroundColor: ['#4A2565','#5B2C6F','#EF4444','#F59E0B','#10B981'] }]
+      labels: violenciaLabels,
+      datasets: [{ data: violenciaData, backgroundColor: ['#4A2565','#5B2C6F','#EF4444','#F59E0B','#10B981','#6B7280'] }]
     });
     crearGrafica('graficaRiesgo', 'doughnut', {
-      labels: ['Bajo','Medio','Alto'],
-      datasets: [{ data: [0,0,0], backgroundColor: ['#10B981','#F59E0B','#EF4444'] }]
+      labels: riesgoLabels,
+      datasets: [{ data: riesgoData, backgroundColor: ['#10B981','#F59E0B','#EF4444','#6B7280'] }]
     });
     crearGrafica('graficaAtencionesArea', 'bar', {
-      labels: [],
-      datasets: [{ label: 'Atenciones', data: [], backgroundColor: '#4A2565' }]
+      labels: atencionLabels,
+      datasets: [{ label: 'Atenciones', data: atencionData, backgroundColor: '#4A2565' }]
+    });
+    crearGrafica('graficaCanalizaciones', 'pie', {
+      labels: canalizacionLabels,
+      datasets: [{ data: canalizacionData, backgroundColor: ['#4A2565','#5B2C6F','#EF4444','#F59E0B','#10B981','#6B7280'] }]
     });
   });
 </script>
+
+{% if estados_labels %}
+{{ estados_labels|json_script:"estados-labels" }}
+{{ estados_data|json_script:"estados-data" }}
+{{ violencia_labels|json_script:"violencia-labels" }}
+{{ violencia_data|json_script:"violencia-data" }}
+{{ riesgo_labels|json_script:"riesgo-labels" }}
+{{ riesgo_data|json_script:"riesgo-data" }}
+{{ atencion_labels|json_script:"atencion-labels" }}
+{{ atencion_data|json_script:"atencion-data" }}
+{{ canalizacion_labels|json_script:"canalizacion-labels" }}
+{{ canalizacion_data|json_script:"canalizacion-data" }}
+{% endif %}
 {% endblock %}

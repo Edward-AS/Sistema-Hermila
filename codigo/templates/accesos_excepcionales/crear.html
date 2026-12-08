@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Nueva solicitud de acceso excepcional · Hermila{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Nueva solicitud de acceso excepcional</h2>
+      <p class="subtitulo">Solicite acceso temporal de solo lectura a información restringida de otro área.</p>
+    </div>
+    <a href="{% url 'accesos_excepcionales:lista' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver a solicitudes
+    </a>
+  </div>
+</div>
+
+<div class="seccion" style="max-width: 700px; margin: 0 auto;">
+  <div class="seccion-body">
+    {% include 'partials/mensajes.html' %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label-hermila">Expediente <span class="req">*</span></label>
+        <select name="id_expediente" class="form-control-hermila" required>
+          <option value="">Seleccione un expediente</option>
+          {% for exp in expedientes %}
+          <option value="{{ exp.id_expediente }}" {% if expediente_preseleccionado == exp.id_expediente|stringformat:"s" %}selected{% endif %}>#{{ exp.id_expediente }} · {{ exp.id_mujer.nombre_completo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Información restringida solicitada <span class="req">*</span></label>
+        <input type="text" name="info_solicitada" class="form-control-hermila" required
+               placeholder="Ej. Notas clínicas de Psicología del seguimiento 1" maxlength="150">
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Motivo de la solicitud <span class="req">*</span></label>
+        <textarea name="motivo_solicitud" class="form-control-hermila" required rows="4"
+                  placeholder="Justifique por qué necesita acceder a esta información restringida."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Observaciones adicionales</label>
+        <textarea name="observacion_adicional" class="form-control-hermila" rows="3"
+                  placeholder="Detalles adicionales que ayuden a Dirección a evaluar la solicitud."></textarea>
+      </div>
+      <div class="d-grid gap-2 mt-4">
+        <button type="submit" class="btn-primario-hermila">Enviar solicitud</button>
+        <a href="{% url 'accesos_excepcionales:lista' %}" class="btn-secundario">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

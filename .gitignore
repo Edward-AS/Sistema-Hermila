@@ -7,4 +7,6 @@ __pycache__/
 base_de_datos/
 docs/
 
+compare_hashes.py
+
 *.pyc

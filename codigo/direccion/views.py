@@ -1,13 +1,25 @@
 """Vistas del dominio Dirección (RF-11, RF-12) — solo Dirección / Coordinación."""
 
-from functools import wraps
+from calendar import monthrange
+from datetime import timedelta
 
+from django.db.models import Count, Max
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
+from django.utils import timezone
+
+from expedientes.models import Expediente, CierreExpediente, ViolenciaExpediente
+from seguimiento.models import SeguimientoAtencion, TipoAtencion
+from canalizaciones.models import CanalizacionExterna, TipoCanalizacion
+from alertas.models import Alerta
+from usuarios.models import Usuario
 
 
 def direccion_requerida(view_func):
+    """Decorador que restringe acceso a usuarios con rol Dirección."""
+    from functools import wraps
+
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -23,14 +35,14 @@ def direccion_requerida(view_func):
 @login_required
 @direccion_requerida
 def panel_direccion(request):
-    """Panel de Dirección: instrucciones, acciones especiales y casos prioritarios (RF-11)."""
+    """Panel de Dirección: instrucciones, acciones especiales y casos prioritarios."""
     return render(
         request,
         "direccion/panel.html",
         {
             "usuario": request.user,
-            "casos_prioritarios": [],   # placeholder Fase 2
-            "instrucciones_emitidas": [],  # placeholder Fase 2
+            "casos_prioritarios": [],
+            "instrucciones_emitidas": [],
         },
     )
 
@@ -38,15 +50,138 @@ def panel_direccion(request):
 @login_required
 @direccion_requerida
 def reportes_estadisticos(request):
-    """Módulo de reportes y estadísticas generales (RF-12, P-07)."""
-    return render(
-        request,
-        "direccion/reportes.html",
-        {
-            "usuario": request.user,
-            "total_casos": 0,
-            "casos_activos": 0,
-            "casos_cerrados": 0,
-            "casos_canalizados": 0,
-        },
+    """Módulo de reportes y estadísticas generales.
+
+    Exclusivo para Dirección / Coordinación.
+    Calcula métricas agregadas y anónimas (sin datos personales) considerando
+    expedientes activos y cerrados, con filtro por periodo.
+    """
+    periodo = request.GET.get("periodo", "mensual")
+    fecha_desde = request.GET.get("fecha_desde") or ""
+    fecha_hasta = request.GET.get("fecha_hasta") or ""
+    error_fecha = None
+
+    # Validar rango de fechas para periodo personalizado
+    if periodo == "personalizado":
+        if fecha_desde and fecha_hasta:
+            if fecha_desde > fecha_hasta:
+                error_fecha = "La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'."
+        elif fecha_desde or fecha_hasta:
+            error_fecha = "Para el periodo personalizado debe especificar ambas fechas."
+
+    # Construir queryset base de expedientes con filtro de fecha
+    hoy = timezone.now().date()
+    expedientes = Expediente.objects.all()
+
+    if periodo == "mensual":
+        inicio = hoy.replace(day=1)
+        fin = hoy.replace(day=monthrange(hoy.year, hoy.month)[1])
+        expedientes = expedientes.filter(fecha_primera_atencion__range=[inicio, fin])
+    elif periodo == "trimestral":
+        trimestre = (hoy.month - 1) // 3
+        mes_inicio = trimestre * 3 + 1
+        mes_fin = mes_inicio + 2
+        inicio = hoy.replace(month=mes_inicio, day=1)
+        fin = hoy.replace(month=mes_fin, day=monthrange(hoy.year, mes_fin)[1])
+        expedientes = expedientes.filter(fecha_primera_atencion__range=[inicio, fin])
+    elif periodo == "anual":
+        inicio = hoy.replace(month=1, day=1)
+        fin = hoy.replace(month=12, day=31)
+        expedientes = expedientes.filter(fecha_primera_atencion__range=[inicio, fin])
+    elif periodo == "personalizado" and fecha_desde and fecha_hasta:
+        expedientes = expedientes.filter(fecha_primera_atencion__range=[fecha_desde, fecha_hasta])
+
+    expediente_ids = expedientes.values_list("id_expediente", flat=True)
+
+    # --- Métricas agregadas (anonimizadas, sin datos personales) ---
+    total_casos = expedientes.count()
+
+    # Por estado
+    estados_qs = expedientes.values("estado_caso").annotate(cantidad=Count("id_expediente"))
+    estados_map = {e["estado_caso"]: e["cantidad"] for e in estados_qs}
+
+    # Tipos de violencia (llave compuesta: clave_violencia + id_expediente)
+    tipos_violencia_qs = (
+        ViolenciaExpediente.objects.filter(id_expediente__in=expediente_ids)
+        .values("tipo_violencia")
+        .annotate(cantidad=Count("id_expediente"))
+        .order_by("-cantidad")
     )
+
+    # Niveles de riesgo (riesgo_inicial del expediente)
+    niveles_riesgo_qs = (
+        expedientes.values("riesgo_inicial")
+        .annotate(cantidad=Count("id_expediente"))
+        .order_by("riesgo_inicial")
+    )
+
+    # Casos pendientes (alertas activas de tipo "Caso pendiente de atención")
+    casos_pendientes = Alerta.objects.filter(
+        id_expediente__in=expediente_ids,
+        tipo_alerta="Caso pendiente de atención",
+        estado="Activa",
+    ).count()
+
+    # Tipos de atención (llave compuesta: clave_tipo_atencion + no_atencion + id_expediente)
+    tipos_atencion_qs = (
+        TipoAtencion.objects.filter(id_expediente__in=expediente_ids)
+        .values("tipo_atencion")
+        .annotate(cantidad=Count("id_expediente"))
+        .order_by("-cantidad")
+    )
+
+    # Canalizaciones y resultados
+    canalizaciones_qs = CanalizacionExterna.objects.filter(id_expediente__in=expediente_ids)
+    total_canalizaciones = canalizaciones_qs.count()
+    resultados_canalizacion_qs = (
+        canalizaciones_qs.exclude(resultado_canalizacion__isnull=True)
+        .exclude(resultado_canalizacion="")
+        .values("resultado_canalizacion")
+        .annotate(cantidad=Count("id_expediente"))
+        .order_by("-cantidad")
+    )
+
+    # Tiempo promedio en seguimiento (días) para expedientes cerrados
+    tiempo_promedio_seguimiento = None
+    expedientes_cerrados = expedientes.filter(estado_caso="Cerrado")
+    if expedientes_cerrados.exists():
+        cerrados_ids = expedientes_cerrados.values_list("id_expediente", flat=True)
+        cierres = CierreExpediente.objects.filter(id_expediente__in=cerrados_ids).select_related("id_expediente")
+        dias = []
+        for cierre in cierres:
+            exp = cierre.id_expediente
+            delta = (cierre.fecha_cierre - exp.fecha_primera_atencion).days
+            dias.append(delta)
+        if dias:
+            tiempo_promedio_seguimiento = round(sum(dias) / len(dias), 1)
+
+    contexto = {
+        "usuario": request.user,
+        "periodo": periodo,
+        "fecha_desde": fecha_desde,
+        "fecha_hasta": fecha_hasta,
+        "error_fecha": error_fecha,
+        # Tarjetas
+        "total_casos": total_casos,
+        "casos_activos": estados_map.get("Activo", 0),
+        "casos_en_seguimiento": estados_map.get("En seguimiento", 0),
+        "casos_canalizado": estados_map.get("Canalizado", 0),
+        "casos_inactivo": estados_map.get("Inactivo", 0),
+        "casos_cerrados": estados_map.get("Cerrado", 0),
+        "casos_pendientes": casos_pendientes,
+        "total_canalizaciones": total_canalizaciones,
+        "tiempo_promedio_seguimiento": tiempo_promedio_seguimiento,
+        # Datos para gráficas (JSON)
+        "estados_labels": [e["estado_caso"] for e in estados_qs],
+        "estados_data": [e["cantidad"] for e in estados_qs],
+        "violencia_labels": [v["tipo_violencia"] for v in tipos_violencia_qs],
+        "violencia_data": [v["cantidad"] for v in tipos_violencia_qs],
+        "riesgo_labels": [r["riesgo_inicial"] for r in niveles_riesgo_qs],
+        "riesgo_data": [r["cantidad"] for r in niveles_riesgo_qs],
+        "atencion_labels": [a["tipo_atencion"] for a in tipos_atencion_qs],
+        "atencion_data": [a["cantidad"] for a in tipos_atencion_qs],
+        "canalizacion_labels": [c["resultado_canalizacion"] for c in resultados_canalizacion_qs],
+        "canalizacion_data": [c["cantidad"] for c in resultados_canalizacion_qs],
+    }
+
+    return render(request, "direccion/reportes.html", contexto)

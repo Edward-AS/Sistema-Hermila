@@ -8,9 +8,16 @@
       <h2>Accesos excepcionales</h2>
       <p class="subtitulo">Solicitud, autorización y revocación de acceso temporal de solo lectura.</p>
     </div>
-    <a href="{% url 'usuarios:dashboard' %}" class="btn-secundario">
-      <i class="bi bi-arrow-left"></i> Volver al inicio
-    </a>
+    <div class="d-flex gap-2">
+      {% if not es_direccion %}
+      <a href="{% url 'accesos_excepcionales:crear' %}" class="btn-primario-hermila">
+        <i class="bi bi-plus-lg"></i> Nueva solicitud
+      </a>
+      {% endif %}
+      <a href="{% url 'usuarios:dashboard' %}" class="btn-secundario">
+        <i class="bi bi-arrow-left"></i> Volver al inicio
+      </a>
+    </div>
   </div>
 </div>
 

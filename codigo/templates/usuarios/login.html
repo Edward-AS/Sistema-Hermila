@@ -120,6 +120,8 @@
           <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
         {% endif %}
 
+        {% include 'partials/mensajes.html' %}
+
         <form method="post" novalidate>
           {% csrf_token %}
           <div class="form-group">

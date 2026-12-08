@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Resolver solicitud #{{ solicitud.no_solicitud }} · Hermila{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Resolver solicitud de acceso</h2>
+      <p class="subtitulo">Solicitud #{{ solicitud.no_solicitud }} · Expediente #{{ solicitud.id_expediente_id }}</p>
+    </div>
+    <a href="{% url 'accesos_excepcionales:lista' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver a solicitudes
+    </a>
+  </div>
+</div>
+
+<div class="seccion" style="max-width: 700px; margin: 0 auto;">
+  <div class="seccion-body">
+    {% include 'partials/mensajes.html' %}
+    <div class="card shadow-sm border-0 mb-3" style="border-radius: 12px;">
+      <div class="card-body">
+        <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Datos de la solicitud</h6>
+        <p class="mb-1"><strong>Solicitante:</strong> {{ solicitud.id_usuario.nombre_empleado }} ({{ solicitud.id_usuario.tipo_area }})</p>
+        <p class="mb-1"><strong>Expediente:</strong> #{{ solicitud.id_expediente_id }}</p>
+        <p class="mb-1"><strong>Información solicitada:</strong> {{ solicitud.info_solicitada }}</p>
+        <p class="mb-0"><strong>Motivo:</strong> {{ solicitud.motivo_solicitud }}</p>
+        {% if solicitud.observacion_adicional %}
+        <p class="mb-0"><strong>Observaciones:</strong> {{ solicitud.observacion_adicional }}</p>
+        {% endif %}
+        <p class="mb-0 text-muted small"><strong>Fecha de solicitud:</strong> {{ solicitud.fecha_hora_solicitud|date:"d/m/Y H:i" }}</p>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label-hermila">Decisión <span class="req">*</span></label>
+        <div style="display: flex; gap: 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="radio" name="decision" value="aprobar" required> Autorizar acceso temporal
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="radio" name="decision" value="rechazar"> Rechazar solicitud
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label-hermila">Motivo de la decisión <span class="req">*</span></label>
+        <textarea name="motivo_decision" class="form-control-hermila" required rows="3"
+                  placeholder="Explique por qué aprueba o rechaza la solicitud."></textarea>
+      </div>
+      <div id="campos-aprobacion" style="display: none;">
+        <div class="form-group">
+          <label class="form-label-hermila">Periodo autorizado <span class="req">*</span></label>
+          <input type="text" name="periodo_autorizado" class="form-control-hermila"
+                 placeholder="Ej. 24 horas, 7 días, 30 días" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label-hermila">Fecha y hora límite de acceso <span class="req">*</span></label>
+          <input type="datetime-local" name="fecha_hora_fin_acceso" class="form-control-hermila" required>
+        </div>
+      </div>
+      <div class="d-grid gap-2 mt-4">
+        <button type="submit" class="btn-primario-hermila">Guardar decisión</button>
+        <a href="{% url 'accesos_excepcionales:lista' %}" class="btn-secundario">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const decisionRadios = document.querySelectorAll('input[name="decision"]');
+    const camposAprobacion = document.getElementById('campos-aprobacion');
+
+    function toggleCampos() {
+      const aprobado = document.querySelector('input[name="decision"]:checked').value === 'aprobar';
+      camposAprobacion.style.display = aprobado ? 'block' : 'none';
+      // Quitar required si no se muestran
+      const inputs = camposAprobacion.querySelectorAll('input');
+      inputs.forEach(input => input.required = aprobado);
+    }
+
+    decisionRadios.forEach(radio => radio.addEventListener('change', toggleCampos));
+    toggleCampos();
+  });
+</script>
+{% endblock %}

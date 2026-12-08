@@ -152,7 +152,7 @@
               <i class="bi bi-lock" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem; color: var(--hermila-purple-dark);"></i>
               Notas clínicas / legales detalladas restringidas para su área.<br>
               {% if not es_direccion %}
-                <a href="{% url 'accesos_excepcionales:lista' %}" class="btn-alerta" style="font-size: 0.85rem;">Solicitar acceso excepcional</a>
+                <a href="{% url 'accesos_excepcionales:crear' %}?expediente={{ expediente.id_expediente }}" class="btn-alerta" style="font-size: 0.85rem;">Solicitar acceso excepcional</a>
               {% endif %}
             </div>
           {% endif %}
