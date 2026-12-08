@@ -97,7 +97,7 @@
               </a>
             </div>
             <div class="nav-item">
-              <a href="{% url 'expedientes:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'expedientes' %}active{% endif %}">
+              <a href="{% url 'expedientes:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'expedientes' and request.resolver_match.url_name == 'lista' %}active{% endif %}">
                 <i class="bi bi-search"></i> Buscar expedientes
               </a>
             </div>
@@ -129,7 +129,7 @@
               </a>
             </div>
             <div class="nav-item">
-              <a href="{% url 'expedientes:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'expedientes' %}active{% endif %}">
+              <a href="{% url 'expedientes:lista' %}" class="nav-link {% if request.resolver_match.namespace == 'expedientes' and request.resolver_match.url_name == 'lista' %}active{% endif %}">
                 <i class="bi bi-search"></i> Buscar expedientes
               </a>
             </div>

@@ -246,7 +246,7 @@ class Agresor(models.Model):
     )
     info_relacion = models.CharField(max_length=250, null=True, blank=True)
     convivencia = models.CharField(max_length=150, null=True, blank=True)
-    edad_aproximadad = models.PositiveSmallIntegerField(null=True, blank=True)
+    edad_aproximada = models.PositiveSmallIntegerField(null=True, blank=True)
     domicilio = models.CharField(max_length=250, null=True, blank=True)
     telefono_contacto = models.CharField(max_length=100, null=True, blank=True)
     denuncias_previas = models.TextField(null=True, blank=True)

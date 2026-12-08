@@ -116,10 +116,6 @@
         <h2>Iniciar sesión</h2>
         <p class="subtitulo">Ingrese las credenciales asignadas por Dirección / Coordinación.</p>
 
-        {% if form.non_field_errors %}
-          <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
-        {% endif %}
-
         {% include 'partials/mensajes.html' %}
 
         <form method="post" novalidate>
