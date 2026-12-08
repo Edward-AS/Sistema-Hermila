@@ -204,7 +204,11 @@ def _procesar_nuevo_expediente(request):
 
 @login_required
 def detalle_expediente(request, pk):
-    """Detalle del expediente con pestañas (P-09). Visibilidad filtrada por área (RF-07)."""
+    """Detalle del expediente con pestañas (P-09).
+
+    Visibilidad estricta por área y permisos excepcionales vigentes.
+    No se muestran nomenclaturas técnicas internas en la interfaz.
+    """
     expediente = get_object_or_404(Expediente, id_expediente=pk)
     mujer = expediente.id_mujer
 
@@ -213,7 +217,7 @@ def detalle_expediente(request, pk):
     contactos = Contacto.objects.filter(id_mujer=mujer)
     agresores = Agresor.objects.filter(id_expediente=expediente)
     violencias = ViolenciaExpediente.objects.filter(id_expediente=expediente)
-    atenciones = SeguimientoAtencion.objects.filter(id_expediente=expediente).select_related("id_usuario").order_by("fecha_atencion", "no_atencion")
+    atenciones_qs = SeguimientoAtencion.objects.filter(id_expediente=expediente).select_related("id_usuario").order_by("fecha_atencion", "no_atencion")
     canalizaciones = CanalizacionExterna.objects.filter(id_expediente=expediente).select_related("id_usuario_solicita", "id_usuario_seguimiento")
     cierre = CierreExpediente.objects.filter(id_expediente=expediente).first()
     alertas_caso = Alerta.objects.filter(id_expediente=expediente, estado="Activa")
@@ -221,24 +225,80 @@ def detalle_expediente(request, pk):
     area = getattr(request.user, "tipo_area", None)
     es_direccion = area == "Dirección"
 
-    # Determinar si se pueden ver notas detalladas según visibilidad (RF-07)
-    puede_ver_notas = es_direccion or area == "Psicología"
+    # --- Verificar acceso excepcional vigente para este usuario y expediente ---
+    # Import local para evitar dependencia cruzada de módulos
+    from accesos_excepcionales.models import SolicitudAcceso
+
+    acceso_excepcional_vigente = False
+    fecha_limite_acceso = None
+    solicitud_vigente = SolicitudAcceso.objects.filter(
+        id_expediente=expediente,
+        id_usuario=request.user,
+        estado="Aprobada",
+        fecha_hora_fin_acceso__gt=timezone.now(),
+    ).first()
+
+    if solicitud_vigente:
+        acceso_excepcional_vigente = True
+        fecha_limite_acceso = solicitud_vigente.fecha_hora_fin_acceso
+
+    # Verificar si hay una solicitud aprobada ya vencida para este usuario y expediente
+    solicitud_vencida = SolicitudAcceso.objects.filter(
+        id_expediente=expediente,
+        id_usuario=request.user,
+        estado="Aprobada",
+        fecha_hora_fin_acceso__lte=timezone.now(),
+    ).first()
+
+    # --- Procesar atenciones con visibilidad por registro ---
+    # Cada registro de atención evalúa independientemente si el usuario puede ver
+    # las notas clínicas/legales detalladas de ese registro.
+    atenciones_con_visibilidad = []
+    for at in atenciones_qs:
+        area_atencion = getattr(at.id_usuario, "tipo_area", None)
+        puede_ver_notas_detalladas = False
+
+        if acceso_excepcional_vigente:
+            # Con permiso excepcional vigente: modo solo lectura de todo
+            puede_ver_notas_detalladas = True
+        elif es_direccion:
+            # Dirección NO ve notas detalladas sin permiso excepcional
+            puede_ver_notas_detalladas = False
+        elif area == area_atencion:
+            # Cada área ve sus propias notas detalladas
+            puede_ver_notas_detalladas = True
+        # Recepción, Trabajo Social, Personal de canalizaciones:
+        # nunca ven notas detalladas de otras áreas sin permiso excepcional
+        # Psicología ve solo sus propias notas; Asesoría Jurídica ve solo las suyas
+
+        atenciones_con_visibilidad.append({
+            "atencion": at,
+            "puede_ver_notas_detalladas": puede_ver_notas_detalladas,
+        })
+
+    # --- Reglas de restricción por área para Recepción ---
+    # Recepción no ve estudio socioeconómico ni detalles sensibles de violencia/riesgo
+    mostrar_estudio_socioeconomico = area != "Recepción"
+    mostrar_detalles_violencia = area != "Recepción"
 
     return render(
         request,
         "expedientes/detalle.html",
         {
             "expediente": expediente,
-            "estudio": estudio,
+            "estudio": estudio if mostrar_estudio_socioeconomico else None,
             "contactos": contactos,
             "agresores": agresores,
             "violencias": violencias,
-            "atenciones": atenciones,
+            "atenciones_con_visibilidad": atenciones_con_visibilidad,
             "canalizaciones": canalizaciones,
             "cierre": cierre,
             "alertas_caso": alertas_caso,
             "area": area,
             "es_direccion": es_direccion,
-            "puede_ver_notas": puede_ver_notas,
+            "acceso_excepcional_vigente": acceso_excepcional_vigente,
+            "fecha_limite_acceso": fecha_limite_acceso,
+            "solicitud_vencida": solicitud_vencida,
+            "mostrar_detalles_violencia": mostrar_detalles_violencia,
         },
     )

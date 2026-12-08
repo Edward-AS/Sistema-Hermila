@@ -20,6 +20,21 @@
   </div>
 </div>
 
+<!-- Aviso de acceso excepcional vigente -->
+{% if acceso_excepcional_vigente %}
+<div class="alert alert-info border-0 mb-3" style="border-radius: 10px; background: #EFF6FF; color: #1E3A8A;">
+  <i class="bi bi-shield-check me-1"></i>
+  <strong>Acceso excepcional vigente:</strong> tiene permiso temporal de solo lectura sobre este expediente hasta el
+  {{ fecha_limite_acceso|date:"d/m/Y H:i" }}. Toda acción queda registrada en modo de solo lectura.
+</div>
+{% elif solicitud_vencida %}
+<div class="alert alert-warning border-0 mb-3" style="border-radius: 10px; background: #FEF3C7; color: #92400E;">
+  <i class="bi bi-clock me-1"></i>
+  <strong>Acceso excepcional vencido:</strong> su permiso temporal para este expediente expiró el
+  {{ solicitud_vencida.fecha_hora_fin_acceso|date:"d/m/Y H:i" }}. Solicite un nuevo acceso si lo requiere.
+</div>
+{% endif %}
+
 <!-- Encabezado del expediente -->
 <div class="seccion mb-3">
   <div class="seccion-body">
@@ -36,6 +51,18 @@
         <strong>Motivo de ayuda:</strong><br>
         <span class="text-muted">{{ expediente.motivo_ayuda|truncatechars:120 }}</span>
       </div>
+      {% if mostrar_detalles_violencia and expediente.descripcion_sucesos %}
+      <div class="col-md-6">
+        <strong>Descripción de los hechos:</strong><br>
+        <span class="text-muted">{{ expediente.descripcion_sucesos|truncatechars:200 }}</span>
+      </div>
+      {% endif %}
+      {% if mostrar_detalles_violencia and expediente.motivos_riesgo_inicial %}
+      <div class="col-md-6">
+        <strong>Motivos de riesgo:</strong><br>
+        <span class="text-muted">{{ expediente.motivos_riesgo_inicial|truncatechars:200 }}</span>
+      </div>
+      {% endif %}
     </div>
   </div>
 </div>
@@ -75,6 +102,7 @@
   <!-- Datos -->
   <div class="tab-pane fade" id="tab-datos" style="padding: 1.5rem 0;">
     <div class="row g-3">
+      {% if estudio %}
       <div class="col-md-6">
         <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
           <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
@@ -87,6 +115,7 @@
           </div>
         </div>
       </div>
+      {% endif %}
       <div class="col-md-6">
         <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
           <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
@@ -132,7 +161,8 @@
         <span class="text-muted small" style="font-size: 0.75rem;">Orden cronológico · Resumen visible · Notas detalladas según visibilidad</span>
       </div>
       <div class="list-group list-group-flush">
-        {% for at in atenciones %}
+        {% for item in atenciones_con_visibilidad %}
+        {% with at=item.atencion %}
         <div class="list-group-item border-0 p-3">
           <div class="d-flex justify-content-between align-items-start">
             <div>
@@ -145,13 +175,13 @@
           </div>
           <div class="mt-2"><strong>Motivo:</strong> {{ at.motivo_atencion }}</div>
           <div class="mt-1"><strong>Resumen (visible para otras áreas):</strong> {{ at.resumen_atencion }}</div>
-          {% if at.notas_detalladas and puede_ver_notas %}
+          {% if at.notas_detalladas and item.puede_ver_notas_detalladas %}
             <div class="mt-2"><strong>Notas detalladas:</strong> {{ at.notas_detalladas }}</div>
           {% elif at.notas_detalladas %}
             <div class="mt-2" style="background: var(--hermila-bg); border: 2px dashed var(--hermila-border); border-radius: 8px; padding: 1rem; text-align: center; color: var(--hermila-muted);">
               <i class="bi bi-lock" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem; color: var(--hermila-purple-dark);"></i>
               Notas clínicas / legales detalladas restringidas para su área.<br>
-              {% if not es_direccion %}
+              {% if not es_direccion and not acceso_excepcional_vigente %}
                 <a href="{% url 'accesos_excepcionales:crear' %}?expediente={{ expediente.id_expediente }}" class="btn-alerta" style="font-size: 0.85rem;">Solicitar acceso excepcional</a>
               {% endif %}
             </div>
@@ -160,6 +190,7 @@
             <div class="mt-1"><strong>Pendiente:</strong> {{ at.atencion_pendiente }}</div>
           {% endif %}
         </div>
+        {% endwith %}
         {% empty %}
         <div class="list-group-item text-center text-muted p-4">Sin atenciones registradas.</div>
         {% endfor %}
@@ -212,9 +243,9 @@
           {{ cierre.info_adicional_cierre|default:"—" }}
         </div>
         {% endif %}
-        {% if expediente.estado_caso != 'Cerrado' and area_sesion != 'Recepción' %}
+        {% if expediente.estado_caso != 'Cerrado' and area != 'Recepción' %}
         <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'{{ expediente.estado_caso }}', despues:'Cerrado'}], function(){ alert('Cierre registrado correctamente.'); })">Cerrar caso</button>
-        {% elif expediente.estado_caso == 'Cerrado' and area_sesion != 'Recepción' %}
+        {% elif expediente.estado_caso == 'Cerrado' and area != 'Recepción' %}
         <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'Cerrado', despues:'Activo'}], function(){ alert('Caso reactivado correctamente.'); })">Reactivar caso</button>
         {% endif %}
       </div>
@@ -222,7 +253,7 @@
   </div>
 </div>
 
-{% if area_sesion == 'Recepción' %}
+{% if area == 'Recepción' %}
 <div class="alert alert-info border-0 mt-3" style="border-radius: 10px;">
   <i class="bi bi-info-circle me-1"></i>
   <strong>Nota:</strong> como Recepción, esta vista es de solo lectura para registros de otras áreas. Puede editar únicamente los datos iniciales de primer contacto.
