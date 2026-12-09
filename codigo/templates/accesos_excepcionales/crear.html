@@ -30,8 +30,13 @@
       </div>
       <div class="form-group">
         <label class="form-label-hermila">Información restringida solicitada <span class="req">*</span></label>
-        <input type="text" name="info_solicitada" class="form-control-hermila" required
-               placeholder="Ej. Notas clínicas de Psicología del seguimiento 1" maxlength="150">
+        <select name="info_solicitada" class="form-control-hermila" required>
+          <option value="">Seleccione la información que necesita consultar</option>
+          <option value="Psicología - Notas clínicas detalladas">Psicología - Notas clínicas detalladas</option>
+          <option value="Asesoría Jurídica - Notas y detalles legales">Asesoría Jurídica - Notas y detalles legales</option>
+          <option value="Trabajo Social - Estudio socioeconómico">Trabajo Social - Estudio socioeconómico</option>
+          <option value="Canalizaciones - Detalles de seguimiento externo">Canalizaciones - Detalles de seguimiento externo</option>
+        </select>
       </div>
       <div class="form-group">
         <label class="form-label-hermila">Motivo de la solicitud <span class="req">*</span></label>
