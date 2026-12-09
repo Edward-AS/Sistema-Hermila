@@ -133,7 +133,6 @@ def resolver_solicitud(request, no_solicitud, id_expediente):
     if request.method == "POST":
         decision = request.POST.get("decision")
         motivo_decision = request.POST.get("motivo_decision", "").strip()
-        periodo_autorizado = request.POST.get("periodo_autorizado", "").strip() or None
         fecha_hora_fin = request.POST.get("fecha_hora_fin_acceso") or None
 
         if not decision or not motivo_decision:

@@ -64,7 +64,9 @@
             <a href="{% url 'expedientes:detalle' alerta.id_expediente %}" class="btn-alerta">Abrir expediente</a>
             {% if area_sesion != 'Recepción' %}
               {% if alerta.tipo_alerta == 'Riesgo elevado' %}
-                <button class="btn-alerta primary" onclick="abrirConfirmacion([{campo:'Alerta #{{ alerta.id_expediente }}', antes:'Activa', despues:'Atendida/Resuelta'}], function(){ alert('Alerta revalorizada correctamente.'); })">Revalorar</button>
+                {% if area_sesion == 'Trabajo Social' or area_sesion == 'Psicología' or area_sesion == 'Asesoría Jurídica' or area_sesion == 'Dirección' %}
+                <a href="{% url 'alertas:revalorar' alerta.no_alerta alerta.id_expediente %}" class="btn-alerta primary">Revalorar</a>
+                {% endif %}
               {% else %}
                 <button class="btn-alerta primary" onclick="abrirConfirmacion([{campo:'Alerta #{{ alerta.id_expediente }}', antes:'Pendiente', despues:'Atendida/Resuelta'}], function(){ alert('Alerta atendida correctamente.'); })">Atender</button>
               {% endif %}

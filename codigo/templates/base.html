@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{% static 'css/hermila.css' %}">
   <!-- Iconos Bootstrap -->
   <link rel="stylesheet" href="{% static 'lib/bootstrap/css/bootstrap-icons.min.css' %}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body>
 
@@ -107,12 +108,12 @@
               </a>
             </div>
             <div class="nav-item">
-              <a href="{% url 'direccion:panel' %}" class="nav-link {% if request.resolver_match.namespace == 'direccion' %}active{% endif %}">
+              <a href="{% url 'direccion:panel' %}" class="nav-link {% if request.resolver_match.namespace == 'direccion' and request.resolver_match.url_name != 'reportes' %}active{% endif %}">
                 <i class="bi bi-building"></i> Panel de Dirección
               </a>
             </div>
             <div class="nav-item">
-              <a href="{% url 'direccion:reportes' %}" class="nav-link">
+              <a href="{% url 'direccion:reportes' %}" class="nav-link {% if request.resolver_match.namespace == 'direccion' and request.resolver_match.url_name == 'reportes' %}active{% endif %}">
                 <i class="bi bi-graph-up"></i> Reportes estadísticos
               </a>
             </div>

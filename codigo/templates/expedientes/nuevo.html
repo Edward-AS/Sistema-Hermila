@@ -38,8 +38,11 @@
             </div>
             <div style="grid-column: span 2;">
               <label class="form-label-hermila">Fecha de primera atención <span class="req">*</span></label>
-              <input type="date" name="fecha_primera_atencion" class="form-control-hermila"
-                     required value="{{ datos_capturados.fecha_primera_atencion|default:fecha_hoy_iso }}">
+              <div class="d-flex align-items-center gap-2">
+                <input type="date" name="fecha_primera_atencion" id="fecha-primera-atencion" class="form-control-hermila"
+                       required value="{{ datos_capturados.fecha_primera_atencion|default:fecha_hoy_iso }}">
+                <button type="button" class="btn-secundario" id="fecha-atencion-hoy" data-hoy="{{ fecha_hoy_iso }}">Hoy</button>
+              </div>
             </div>
             <div>
               <label class="form-label-hermila">Fecha de nacimiento (opcional)</label>
@@ -159,6 +162,14 @@
 {% block extra_js %}
 <script>
   document.addEventListener('DOMContentLoaded', function () {
+    const fechaAtencion = document.getElementById('fecha-primera-atencion');
+    const botonFechaHoy = document.getElementById('fecha-atencion-hoy');
+    if (fechaAtencion && botonFechaHoy) {
+      botonFechaHoy.addEventListener('click', function () {
+        fechaAtencion.value = this.dataset.hoy;
+      });
+    }
+
     const radios = document.querySelectorAll('.btn-riesgo');
     const input = document.getElementById('riesgo-inicial-input');
     radios.forEach(r => {

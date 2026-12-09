@@ -37,7 +37,7 @@
     <div class="row g-3 align-items-center">
       <div class="col-md-4">
         <strong>Nombre de la mujer:</strong> {{ expediente.id_mujer.nombre_completo }}<br>
-        <small class="text-muted">Edad: {{ expediente.id_mujer.edad_mujer|default:'—' }} años</small>
+        <small class="text-muted">Edad: {{ expediente.id_mujer.edad|default_if_none:'—' }} años</small>
       </div>
       <div class="col-md-4">
         <strong>Fecha primera atención:</strong> {{ expediente.fecha_primera_atencion|date:"d/m/Y" }}<br>
@@ -108,6 +108,32 @@
           </div>
         </div>
       </div>
+      {% if area == 'Trabajo Social' and expediente.estado_caso != 'Cerrado' and not acceso_excepcional_vigente %}
+      <div class="col-12">
+        <details class="card shadow-sm border-0">
+          <summary class="card-header bg-white" style="cursor:pointer;">Actualizar estudio socioeconómico</summary>
+          <div class="card-body">
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="accion" value="editar_estudio"><input type="hidden" name="no_estudio" value="{{ estudio.no_estudio }}">
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Situación laboral</label><input class="form-control" name="situacion_laboral" value="{{ estudio.situacion_laboral }}" required></div>
+                <div class="col-md-6"><label class="form-label">Actividad económica</label><input class="form-control" name="tipo_actividad_economica" value="{{ estudio.tipo_actividad_economica|default:'' }}"></div>
+                <div class="col-md-6"><label class="form-label">Dependencia económica</label><input class="form-control" name="dependencia_economica" value="{{ estudio.dependencia_economica|default:'' }}"></div>
+                <div class="col-md-6"><label class="form-label">Fuente de ingresos</label><input class="form-control" name="fuente_ingresos" value="{{ estudio.fuente_ingresos|default:'' }}"></div>
+                <div class="col-md-6"><label class="form-label">Ingresos aproximados</label><input class="form-control" type="number" step="0.01" name="cantidad_ingresos" value="{{ estudio.cantidad_ingresos|default:'' }}"></div>
+                <div class="col-md-6"><label class="form-label">Personas dependientes</label><input class="form-control" name="dependientes" value="{{ estudio.dependientes|default:'' }}"></div>
+                <div class="col-12"><label class="form-label">Gastos y responsabilidades</label><input class="form-control" name="gastos_responsabilidades" value="{{ estudio.gastos_responsabilidades|default:'' }}"></div>
+                <div class="col-12"><label class="form-label">Circunstancias familiares y sociales</label><textarea class="form-control" name="circunstancias_familiares_sociales">{{ estudio.circunstancias_familiares_sociales|default:'' }}</textarea></div>
+                <div class="col-12"><label class="form-label">Necesidades identificadas</label><textarea class="form-control" name="necesidades_identificadas" required>{{ estudio.necesidades_identificadas }}</textarea></div>
+                <div class="col-md-6"><label class="form-label">Condiciones de vivienda</label><input class="form-control" name="condiciones_vivienda" value="{{ estudio.condiciones_vivienda|default:'' }}"></div>
+                <div class="col-md-6"><label class="form-label">Situación económica</label><input class="form-control" name="situacion_economica" value="{{ estudio.situacion_economica }}" required></div>
+              </div>
+              <button class="btn-primario-hermila mt-3" type="submit">Guardar actualización</button>
+            </form>
+          </div>
+        </details>
+      </div>
+      {% endif %}
       {% endif %}
       <div class="col-md-6">
         <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
@@ -187,6 +213,40 @@
         <div class="list-group-item text-center text-muted p-4">Sin atenciones registradas.</div>
         {% endfor %}
       </div>
+      {% if area in 'Trabajo Social,Psicología,Asesoría Jurídica,Personal de canalizaciones,Dirección' and expediente.estado_caso != 'Cerrado' and not acceso_excepcional_vigente %}
+      <div class="card-body border-top">
+        <h6>{% if area == 'Psicología' %}Registrar sesión psicológica{% elif area == 'Asesoría Jurídica' %}Registrar seguimiento jurídico{% else %}Registrar atención de {{ area }}{% endif %}</h6>
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="accion" value="registrar_atencion">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Motivo</label><input class="form-control" name="motivo_atencion" required></div>
+            <div class="col-md-6"><label class="form-label">Nivel de riesgo</label><select class="form-select" name="nivel_riesgo" required><option value="">Seleccione</option><option>Bajo</option><option>Medio</option><option>Alto</option><option>No valorado / Por determinar</option></select></div>
+            {% if area == 'Psicología' %}
+            <input type="hidden" name="tipo_atencion" value="Psicológica">
+            {% elif area == 'Asesoría Jurídica' %}
+            <input type="hidden" name="tipo_atencion" value="Jurídica">
+            {% else %}
+            <div class="col-12"><label class="form-label">Tipo de atención</label><div class="d-flex flex-wrap gap-3">
+              <label><input type="checkbox" name="tipo_atencion" value="Psicológica"> Psicológica</label><label><input type="checkbox" name="tipo_atencion" value="Jurídica"> Jurídica</label><label><input type="checkbox" name="tipo_atencion" value="Trabajo social"> Trabajo social</label><label><input type="checkbox" name="tipo_atencion" value="Orientación"> Orientación</label><label><input type="checkbox" name="tipo_atencion" value="Acompañamiento"> Acompañamiento</label><label><input type="checkbox" name="tipo_atencion" value="Otro"> Otro</label>
+            </div></div>
+            {% endif %}
+            <div class="col-12"><label class="form-label">Resumen de atención (visible para otras áreas)</label><textarea class="form-control" name="resumen_atencion" required></textarea></div>
+            {% if area == 'Psicología' %}
+            <div class="col-12"><label class="form-label">Notas clínicas y valoración psicológica (privadas para Psicología)</label><textarea class="form-control" name="notas_detalladas" required></textarea><small class="form-text">Este contenido queda asociado a la atención y al área que la registra.</small></div>
+            {% elif area == 'Asesoría Jurídica' %}
+            <div class="col-12"><label class="form-label">Notas de asesoría y seguimiento jurídico (privadas para Asesoría Jurídica)</label><textarea class="form-control" name="notas_detalladas" required></textarea><small class="form-text">Registre aquí el procedimiento y seguimiento legal; use el resumen común sólo para información necesaria para otras áreas.</small></div>
+            {% else %}
+            <div class="col-12"><label class="form-label">Notas detalladas de {{ area }}</label><textarea class="form-control" name="notas_detalladas"></textarea></div>
+            {% endif %}
+            <div class="col-md-6"><label class="form-label">Situación actual</label><textarea class="form-control" name="situacion_actual"></textarea></div>
+            <div class="col-md-6"><label class="form-label">Atención pendiente</label><input class="form-control" name="atencion_pendiente"></div>
+            <div class="col-12"><label class="form-label">Resultado</label><textarea class="form-control" name="resultado"></textarea></div>
+            <div class="col-12"><label class="form-label">Observación relevante</label><textarea class="form-control" name="observacion_relevante"></textarea></div>
+          </div>
+          <button class="btn-primario-hermila mt-3" type="submit">Guardar atención</button>
+        </form>
+      </div>
+      {% endif %}
     </div>
   </div>
 
@@ -194,6 +254,9 @@
     <div class="card shadow-sm border-0" style="border-radius: 12px;">
       <div class="card-body">
         <h6 class="text-muted small text-uppercase" style="font-size: 0.75rem;">Canalizaciones a servicios externos</h6>
+        {% if area == 'Trabajo Social' and expediente.estado_caso != 'Cerrado' and not acceso_excepcional_vigente %}
+        <details class="card mb-3"><summary class="card-header" style="cursor:pointer;">Registrar canalización</summary><div class="card-body"><form method="post">{% csrf_token %}<input type="hidden" name="accion" value="crear_canalizacion"><div class="row g-3"><div class="col-md-6"><label class="form-label">Institución recomendada</label><input class="form-control" name="institucion_recomendada" required></div><div class="col-md-6"><label class="form-label">Necesidad específica</label><input class="form-control" name="necesidad_especifica" required></div><div class="col-12"><label class="form-label">Motivo de canalización</label><textarea class="form-control" name="motivo_canalizacion" required></textarea></div><div class="col-12"><label class="form-label">Información para la institución</label><textarea class="form-control" name="info_para_institucion"></textarea></div><div class="col-12"><label class="form-label">Observación inicial</label><textarea class="form-control" name="observacion_inicial"></textarea></div><div class="col-12"><label class="form-label">Tipo de canalización</label><div class="d-flex flex-wrap gap-3"><label><input type="checkbox" name="tipo_canalizacion" value="Salud"> Salud</label><label><input type="checkbox" name="tipo_canalizacion" value="Seguridad o protección"> Seguridad o protección</label><label><input type="checkbox" name="tipo_canalizacion" value="Procuración de justicia"> Procuración de justicia</label><label><input type="checkbox" name="tipo_canalizacion" value="Asistencia social"> Asistencia social</label><label><input type="checkbox" name="tipo_canalizacion" value="Servicios relacionados con niñas, niños o adolescentes"> Servicios para niñas, niños o adolescentes</label><label><input type="checkbox" name="tipo_canalizacion" value="Otro"> Otro</label></div></div></div><button class="btn-primario-hermila mt-3" type="submit">Guardar canalización</button></form></div></details>
+        {% endif %}
         {% for c in canalizaciones %}
         <div class="card border-0 mb-2" style="background: #fff;">
           <div class="card-body p-3">
@@ -212,6 +275,11 @@
         {% empty %}
         <p class="text-muted small">Sin canalizaciones registradas.</p>
         {% endfor %}
+        {% if area == 'Personal de canalizaciones' and expediente.estado_caso != 'Cerrado' and not acceso_excepcional_vigente %}
+        {% for c in canalizaciones %}
+        <details class="card mt-2"><summary class="card-header" style="cursor:pointer;">Actualizar seguimiento de canalización #{{ c.no_canalizacion }}</summary><div class="card-body"><form method="post">{% csrf_token %}<input type="hidden" name="accion" value="actualizar_canalizacion"><input type="hidden" name="no_canalizacion" value="{{ c.no_canalizacion }}"><div class="row g-3"><div class="col-md-4"><label class="form-label">¿Acudió?</label><select class="form-select" name="asistencia"><option value="" {% if c.asistencia == None %}selected{% endif %}>Sin confirmar</option><option value="true" {% if c.asistencia %}selected{% endif %}>Sí</option><option value="false" {% if c.asistencia == False %}selected{% endif %}>No</option></select></div><div class="col-md-4"><label class="form-label">Fecha de atención externa</label><input class="form-control" type="date" name="fecha_atencion_externa" value="{{ c.fecha_atencion_externa|date:'Y-m-d' }}"></div><div class="col-md-4"><label class="form-label">Resultado</label><select class="form-select" name="resultado_canalizacion"><option value="">Seleccione</option><option {% if c.resultado_canalizacion == 'Recibió la atención' %}selected{% endif %}>Recibió la atención</option><option {% if c.resultado_canalizacion == 'No acudió' %}selected{% endif %}>No acudió</option><option {% if c.resultado_canalizacion == 'La institución indicó alguna situación' %}selected{% endif %}>La institución indicó alguna situación</option><option {% if c.resultado_canalizacion == 'Otro' %}selected{% endif %}>Otro</option></select></div><div class="col-12"><label class="form-label">Información adicional del resultado</label><textarea class="form-control" name="info_adicional_resultado">{{ c.info_adicional_resultado|default:'' }}</textarea></div><div class="col-12"><label class="form-label">Acciones posteriores</label><textarea class="form-control" name="acciones_posteriores">{{ c.acciones_posteriores|default:'' }}</textarea></div><div class="col-12"><label class="form-label">Observación de seguimiento</label><textarea class="form-control" name="observacion_seguimiento">{{ c.observacion_seguimiento|default:'' }}</textarea></div></div><button class="btn-primario-hermila mt-3" type="submit">Guardar seguimiento</button></form></div></details>
+        {% endfor %}
+        {% endif %}
       </div>
     </div>
   </div>
@@ -234,13 +302,31 @@
         </div>
         {% endif %}
         {% if expediente.estado_caso != 'Cerrado' and area != 'Recepción' %}
-        <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'{{ expediente.estado_caso }}', despues:'Cerrado'}], function(){ document.getElementById('form-cerrar').submit(); })">Cerrar caso</button>
-        <form id="form-cerrar" method="post" action="{% url 'expedientes:detalle' expediente.id_expediente %}" style="display:none;">
-          {% csrf_token %}
-          <input type="hidden" name="accion" value="cerrar_caso">
-          <input type="hidden" name="motivo_cierre" id="motivo_cierre_input">
-          <input type="hidden" name="info_adicional_cierre" id="info_adicional_cierre_input">
-        </form>
+        <details class="card mt-3">
+          <summary class="card-header" style="cursor: pointer;">Cerrar caso</summary>
+          <div class="card-body">
+            <form id="form-cerrar" method="post" action="{% url 'expedientes:detalle' expediente.id_expediente %}"
+                  onsubmit="return confirm('¿Confirma el cierre del caso con el motivo seleccionado?');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="cerrar_caso">
+              <div class="mb-3">
+                <label class="form-label" for="motivo_cierre_input">Motivo del cierre <span class="text-danger">*</span></label>
+                <select class="form-select" name="motivo_cierre" id="motivo_cierre_input" required>
+                  <option value="">Seleccione un motivo...</option>
+                  <option value="Conclusión del seguimiento">Conclusión del seguimiento</option>
+                  <option value="Solicitud de la mujer">Solicitud de la mujer</option>
+                  <option value="Otra circunstancia">Otra circunstancia</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="info_adicional_cierre_input">Información adicional</label>
+                <textarea class="form-control" name="info_adicional_cierre" id="info_adicional_cierre_input" rows="3"></textarea>
+                <small class="form-text">Obligatoria para “Conclusión del seguimiento” y “Otra circunstancia”.</small>
+              </div>
+              <button class="btn-primario-hermila" type="submit">Confirmar cierre</button>
+            </form>
+          </div>
+        </details>
         {% elif expediente.estado_caso == 'Cerrado' and area != 'Recepción' %}
         <button class="btn-primario-hermila" onclick="abrirConfirmacion([{campo:'Estado del caso', antes:'Cerrado', despues:'Activo'}], function(){ document.getElementById('form-reactivar').submit(); })">Reactivar caso</button>
         <form id="form-reactivar" method="post" action="{% url 'expedientes:detalle' expediente.id_expediente %}" style="display:none;">

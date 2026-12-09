@@ -37,18 +37,17 @@
       <div class="tab-content">
         <!-- Instrucción -->
         <div class="tab-pane fade show active" id="pane-instruccion">
-          <form method="post" id="form-instruccion" novalidate>
+          <form method="post" action="{% url 'direccion:emitir_instruccion' %}" id="form-instruccion" novalidate
+                onsubmit="return confirm('¿Confirma enviar esta instrucción al área y expediente seleccionados?');">
             {% csrf_token %}
             <div class="form-grid">
               <div>
                 <label class="form-label-hermila">Área destinataria</label>
                 <select class="form-control-hermila" name="area_destinataria" required>
                   <option value="">Seleccione área</option>
-                  <option>Recepción</option>
-                  <option>Trabajo Social</option>
-                  <option>Psicología</option>
-                  <option>Asesoría Jurídica</option>
-                  <option>Personal de canalizaciones</option>
+                  {% for area_destinataria in areas_destinatarias %}
+                  <option value="{{ area_destinataria }}">{{ area_destinataria }}</option>
+                  {% endfor %}
                 </select>
               </div>
               <div>
@@ -56,7 +55,7 @@
                 <select class="form-control-hermila" name="folio_expediente" required>
                   <option value="">Seleccione expediente activo</option>
                   {% for exp in expedientes_activos %}
-                  <option value="{{ exp.id_expediente }}">#{{ exp.id_expediente }} · {{ exp.nombre_mujer }} ({{ exp.nivel_riesgo }})</option>
+                  <option value="{{ exp.id_expediente }}">#{{ exp.id_expediente }} · {{ exp.id_mujer.nombre_completo }} ({{ exp.riesgo_inicial }})</option>
                   {% endfor %}
                 </select>
               </div>
@@ -70,7 +69,8 @@
         </div>
         <!-- Asignar recurso -->
         <div class="tab-pane fade" id="pane-recurso">
-          <form method="post" action="{% url 'direccion:asignar_recurso' %}" novalidate>
+          <form method="post" action="{% url 'direccion:asignar_recurso' %}" novalidate
+                onsubmit="return confirm('¿Confirma asignar este recurso al expediente seleccionado?');">
             {% csrf_token %}
             <div class="form-grid">
               <div>
@@ -86,7 +86,7 @@
                 <select class="form-control-hermila" name="folio_expediente" required>
                   <option value="">Seleccione expediente activo</option>
                   {% for exp in expedientes_activos %}
-                  <option value="{{ exp.id_expediente }}">#{{ exp.id_expediente }} · {{ exp.nombre_mujer }} ({{ exp.nivel_riesgo }})</option>
+                  <option value="{{ exp.id_expediente }}">#{{ exp.id_expediente }} · {{ exp.id_mujer.nombre_completo }} ({{ exp.riesgo_inicial }})</option>
                   {% endfor %}
                 </select>
               </div>
@@ -117,7 +117,7 @@
                 <div class="fw-semibold small">#{{ caso.id_expediente }} · {{ caso.nombre_mujer }}</div>
                 <div class="text-danger small"><i class="bi bi-exclamation-circle me-1"></i> Riesgo {{ caso.nivel_riesgo }}</div>
               </div>
-              <button class="btn btn-sm btn-outline-primary">Abrir</button>
+              <a href="{% url 'expedientes:detalle' caso.id_expediente %}" class="btn btn-sm btn-outline-primary">Abrir</a>
             </div>
             {% empty %}
             <div class="list-group-item text-center text-muted small p-3">Sin casos prioritarios.</div>
@@ -129,15 +129,16 @@
     <div class="col-6">
       <div class="card shadow-sm border-0" style="border-radius: 12px; height: 100%;">
         <div class="card-header bg-white border-bottom" style="border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid var(--hermila-border);">
-          <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Instrucciones emitidas</h6>
+          <h6 class="mb-0" style="color:#4A2565; font-size: 0.9rem;">Instrucciones y recursos emitidos</h6>
         </div>
         <div class="card-body p-2">
           <div class="list-group list-group-flush">
             {% for inst in instrucciones_emitidas %}
             <div class="list-group-item d-flex justify-content-between align-items-start p-2">
               <div>
-                <div class="fw-semibold small">#{{ inst.id_expediente }}</div>
+                <div class="fw-semibold small">Expediente #{{ inst.id_expediente }}</div>
                 <div class="text-muted small">{{ inst.fecha_hora_accion|date:"d/m/Y H:i" }}</div>
+                <div class="small mt-1" style="white-space: pre-line;">{{ inst.descripcion_instruccion }}</div>
               </div>
               <span class="badge bg-primary text-white small">{{ inst.tipo_accion|truncatechars:18 }}</span>
             </div>

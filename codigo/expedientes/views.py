@@ -30,9 +30,9 @@ def _es_recepcion(usuario):
 
 
 def _puede_editar_expediente(usuario):
-    """Áreas que pueden editar datos de mujer/contacto/agresor/estudio."""
+    """Recepción mantiene los datos generales capturados en el primer contacto."""
     area = getattr(usuario, "tipo_area", None)
-    return area in ("Recepción", "Trabajo Social", "Psicología", "Asesoría Jurídica")
+    return area == "Recepción"
 
 
 def _puede_registrar_atencion(usuario):
@@ -351,6 +351,10 @@ def detalle_expediente(request, pk):
 
     # --- Manejo de POST (acciones de escritura) ---
     if request.method == "POST":
+        if acceso_excepcional_vigente:
+            messages.error(request, "El acceso excepcional es de solo lectura; no puede modificar este expediente.")
+            return redirect("expedientes:detalle", pk=pk)
+
         accion = request.POST.get("accion")
 
         # ----- CERRAR CASO -----
@@ -709,8 +713,8 @@ def detalle_expediente(request, pk):
 
         # ----- EDITAR ESTUDIO SOCIOECONÓMICO -----
         if accion == "editar_estudio":
-            if not _puede_editar_expediente(request.user):
-                messages.error(request, "Su área no tiene permiso para editar estudios socioeconómicos.")
+            if area != "Trabajo Social":
+                messages.error(request, "Solo Trabajo Social puede editar el estudio socioeconómico.")
                 return redirect("expedientes:detalle", pk=pk)
             if expediente.estado_caso == "Cerrado":
                 messages.error(request, "No se pueden editar estudios socioeconómicos en un expediente cerrado.")
@@ -831,12 +835,7 @@ def buscar_duplicados(request):
 
     coincidencias = []
     for m in resultados:
-        edad = None
-        if m.fecha_nacimiento:
-            hoy = timezone.now().date()
-            edad = hoy.year - m.fecha_nacimiento.year - (
-                (hoy.month, hoy.day) < (m.fecha_nacimiento.month, m.fecha_nacimiento.day)
-            )
+        edad = m.edad
         expediente_reciente = Expediente.objects.filter(id_mujer=m).order_by("-id_expediente").first()
         coincidencias.append({
             "id_mujer": m.id_mujer,
@@ -844,7 +843,7 @@ def buscar_duplicados(request):
             "curp": m.curp or "—",
             "telefono": m.telefono or "—",
             "fecha_nacimiento": m.fecha_nacimiento.strftime("%d/%m/%Y") if m.fecha_nacimiento else "—",
-            "edad": edad or "—",
+            "edad": edad if edad is not None else "—",
             "expediente_reciente": expediente_reciente.id_expediente if expediente_reciente else None,
             "estado_expediente": expediente_reciente.estado_caso if expediente_reciente else "—",
         })

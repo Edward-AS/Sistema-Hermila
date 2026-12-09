@@ -3,6 +3,8 @@
 from calendar import monthrange
 from datetime import timedelta
 
+from django.contrib import messages
+from django.db import transaction
 from django.db.models import Count, Max
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -15,6 +17,22 @@ from canalizaciones.models import CanalizacionExterna, TipoCanalizacion
 from alertas.models import Alerta
 from direccion.models import AccionEspecial
 from usuarios.models import Usuario
+
+AREAS_DESTINATARIAS = (
+    "Recepción",
+    "Trabajo Social",
+    "Psicología",
+    "Asesoría Jurídica",
+    "Personal de canalizaciones",
+)
+TIPOS_RECURSO = (
+    "Coordinar la intervención de recursos del Instituto",
+    "Autorizar una acción excepcional",
+)
+TIPOS_ACCIONES_PANEL = (
+    "Dar instrucciones para la atención de una situación de riesgo",
+    *TIPOS_RECURSO,
+)
 
 
 def direccion_requerida(view_func):
@@ -39,6 +57,12 @@ def panel_direccion(request):
     """Panel de Dirección: instrucciones, acciones especiales y casos prioritarios."""
     usuario = request.user
 
+    expedientes_activos = (
+        Expediente.objects.filter(estado_caso__in=["Activo", "En seguimiento", "Canalizado"])
+        .select_related("id_mujer")
+        .order_by("-id_expediente")
+    )
+
     # Casos prioritarios: expedientes activos con alerta de riesgo elevada
     expedientes_prioritarios = (
         Expediente.objects.filter(estado_caso__in=["Activo", "En seguimiento", "Canalizado"])
@@ -55,10 +79,12 @@ def panel_direccion(request):
             "nivel_riesgo": e.riesgo_inicial,
         })
 
-    # Instrucciones emitidas (últimas 10 acciones de tipo instrucción)
+    # Instrucciones y recursos emitidos (últimas 10 acciones del panel)
     instrucciones_qs = AccionEspecial.objects.filter(
-        tipo_accion="Dar instrucciones para la atención de una situación de riesgo"
-    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by("-fecha_hora_accion")[:10]
+        tipo_accion__in=TIPOS_ACCIONES_PANEL
+    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by(
+        "-fecha_hora_accion", "-id_expediente", "-no_accion"
+    )[:10]
 
     instrucciones_emitidas = []
     for inst in instrucciones_qs:
@@ -74,6 +100,8 @@ def panel_direccion(request):
         "direccion/panel.html",
         {
             "usuario": usuario,
+            "expedientes_activos": expedientes_activos,
+            "areas_destinatarias": AREAS_DESTINATARIAS,
             "casos_prioritarios": casos_prioritarios,
             "instrucciones_emitidas": instrucciones_emitidas,
         },
@@ -82,48 +110,118 @@ def panel_direccion(request):
 
 @login_required
 @direccion_requerida
-def asignar_recurso(request):
-    """Asignar recurso a un expediente activo (RF-11)."""
-    if request.method == "POST":
-        id_expediente = request.POST.get("folio_expediente")
-        tipo_recurso = request.POST.get("tipo_recurso")
-        descripcion = request.POST.get("descripcion", "").strip()
-
-        if not id_expediente or not tipo_recurso or not descripcion:
-            messages_error = "Debe completar expediente, tipo de recurso y descripción."
-            # Renderizar panel con error
-            return _panel_con_error(request, mensaje_error)
-
-        expediente = get_object_or_404(
-            Expediente.objects.exclude(estado_caso="Cerrado"),
-            id_expediente=id_expediente,
-        )
-
-        # Calcular consecutivo no_accion por expediente
-        ultimo = AccionEspecial.objects.filter(id_expediente=id_expediente).aggregate(
-            Max("no_accion")
-        )["no_accion__max"] or 0
-        nuevo_no = ultimo + 1
-
-        AccionEspecial.objects.create(
-            no_accion=nuevo_no,
-            id_expediente=expediente,
-            id_usuario_direccion=request.user,
-            fecha_hora_accion=timezone.now(),
-            tipo_accion=tipo_recurso,
-            descripcion_instruccion=descripcion,
-        )
-
-        messages.success(request, "Recurso asignado correctamente al expediente.")
+def emitir_instruccion(request):
+    """Guarda una instrucción de Dirección vinculada a un expediente activo."""
+    if request.method != "POST":
         return redirect("direccion:panel")
 
+    area_destinataria = request.POST.get("area_destinataria", "").strip()
+    folio = request.POST.get("folio_expediente", "").strip()
+    descripcion = request.POST.get("instruccion", "").strip()
+
+    if area_destinataria not in AREAS_DESTINATARIAS:
+        messages.error(request, "Seleccione un área destinataria válida.")
+        return redirect("direccion:panel")
+    if not descripcion:
+        messages.error(request, "Escriba el contenido de la instrucción.")
+        return redirect("direccion:panel")
+    try:
+        folio = int(folio)
+    except (TypeError, ValueError):
+        messages.error(request, "Seleccione un expediente activo válido.")
+        return redirect("direccion:panel")
+
+    estados_activos = ["Activo", "En seguimiento", "Canalizado"]
+    expediente = Expediente.objects.filter(
+        id_expediente=folio,
+        estado_caso__in=estados_activos,
+    ).first()
+    if not expediente:
+        messages.error(request, "El expediente seleccionado no existe o ya no está activo.")
+        return redirect("direccion:panel")
+
+    try:
+        with transaction.atomic():
+            expediente = Expediente.objects.select_for_update().get(
+                id_expediente=folio,
+                estado_caso__in=estados_activos,
+            )
+            ultimo = AccionEspecial.objects.filter(id_expediente=expediente).aggregate(
+                Max("no_accion")
+            )["no_accion__max"] or 0
+            AccionEspecial.objects.create(
+                no_accion=ultimo + 1,
+                id_expediente=expediente,
+                id_usuario_direccion=request.user,
+                fecha_hora_accion=timezone.now(),
+                tipo_accion="Dar instrucciones para la atención de una situación de riesgo",
+                descripcion_instruccion=f"Área destinataria: {area_destinataria}\n\n{descripcion}",
+            )
+    except Exception:
+        messages.error(request, "No se pudo guardar la instrucción. Revise el expediente e intente nuevamente.")
+        return redirect("direccion:panel")
+
+    messages.success(request, f"Instrucción enviada a {area_destinataria} para el expediente #{folio}.")
+    return redirect("direccion:panel")
+
+
+@login_required
+@direccion_requerida
+def asignar_recurso(request):
+    """Asignar recurso a un expediente activo (RF-11)."""
+    if request.method != "POST":
+        return redirect("direccion:panel")
+
+    folio = request.POST.get("folio_expediente", "").strip()
+    tipo_recurso = request.POST.get("tipo_recurso", "").strip()
+    descripcion = request.POST.get("descripcion", "").strip()
+
+    if tipo_recurso not in TIPOS_RECURSO:
+        messages.error(request, "Seleccione un tipo de recurso válido.")
+        return redirect("direccion:panel")
+    if not descripcion:
+        messages.error(request, "Escriba la descripción del recurso.")
+        return redirect("direccion:panel")
+    try:
+        folio = int(folio)
+    except (TypeError, ValueError):
+        messages.error(request, "Seleccione un expediente activo válido.")
+        return redirect("direccion:panel")
+
+    estados_activos = ["Activo", "En seguimiento", "Canalizado"]
+    try:
+        with transaction.atomic():
+            expediente = Expediente.objects.select_for_update().filter(
+                id_expediente=folio,
+                estado_caso__in=estados_activos,
+            ).first()
+            if not expediente:
+                messages.error(request, "El expediente seleccionado no existe o ya no está activo.")
+                return redirect("direccion:panel")
+
+            ultimo = AccionEspecial.objects.filter(id_expediente=expediente).aggregate(
+                Max("no_accion")
+            )["no_accion__max"] or 0
+            AccionEspecial.objects.create(
+                no_accion=ultimo + 1,
+                id_expediente=expediente,
+                id_usuario_direccion=request.user,
+                fecha_hora_accion=timezone.now(),
+                tipo_accion=tipo_recurso,
+                descripcion_instruccion=descripcion,
+            )
+    except Exception:
+        messages.error(request, "No se pudo guardar la asignación del recurso. Intente nuevamente.")
+        return redirect("direccion:panel")
+
+    messages.success(request, f"Recurso asignado correctamente al expediente #{folio}.")
     return redirect("direccion:panel")
 
 
 def _panel_con_error(request, mensaje_error):
     """Renderiza panel con mensaje de error."""
     expedientes_activos = (
-        Expediente.objects.exclude(estado_caso="Cerrado")
+        Expediente.objects.filter(estado_caso__in=["Activo", "En seguimiento", "Canalizado"])
         .select_related("id_mujer")
         .order_by("-id_expediente")[:10]
     )
@@ -136,8 +234,10 @@ def _panel_con_error(request, mensaje_error):
         for e in expedientes_activos
     ]
     instrucciones_qs = AccionEspecial.objects.filter(
-        tipo_accion="Dar instrucciones para la atención de una situación de riesgo"
-    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by("-fecha_hora_accion")[:10]
+        tipo_accion__in=TIPOS_ACCIONES_PANEL
+    ).select_related("id_expediente__id_mujer", "id_usuario_direccion").order_by(
+        "-fecha_hora_accion", "-id_expediente", "-no_accion"
+    )[:10]
     instrucciones_emitidas = [
         {
             "id_expediente": inst.id_expediente.id_expediente if inst.id_expediente else "—",
@@ -156,6 +256,7 @@ def _panel_con_error(request, mensaje_error):
             "instrucciones_emitidas": instrucciones_emitidas,
             "mensaje_error": mensaje_error,
             "expedientes_activos": expedientes_activos,
+            "areas_destinatarias": AREAS_DESTINATARIAS,
         },
     )
 
@@ -169,7 +270,9 @@ def reportes_estadisticos(request):
     Calcula métricas agregadas y anónimas (sin datos personales) considerando
     expedientes activos y cerrados, con filtro opcional por periodo.
     """
-    periodo = request.GET.get("periodo", "")
+    periodo = request.GET.get("periodo") or "mensual"
+    if periodo not in ("mensual", "trimestral", "anual", "personalizado"):
+        periodo = "mensual"
     fecha_desde = request.GET.get("fecha_desde") or ""
     fecha_hasta = request.GET.get("fecha_hasta") or ""
     error_fecha = None

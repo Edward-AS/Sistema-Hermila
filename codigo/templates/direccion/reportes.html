@@ -2,14 +2,109 @@
 {% load static %}
 {% block title %}Reportes estadísticos · Hermila{% endblock %}
 
+{% block extra_css %}
+<style>
+  @media print {
+    @page { size: letter portrait; margin: 12mm; }
+
+    html, body {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+    }
+    body { color: #111827 !important; font-size: 10pt; }
+    .app-shell {
+      display: block !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
+    .header-hermila, .sidebar-hermila { display: none !important; }
+    .app-body {
+      display: block !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
+    .main-content {
+      display: block !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+
+    .reportes-page .no-imprimir { display: none !important; }
+    .reportes-page .periodo-impreso { display: block !important; }
+    .reportes-page .page-header { margin-bottom: 0.65rem !important; }
+    .reportes-page .alert-info {
+      margin-bottom: 0.65rem !important;
+      padding: 0.55rem 0.7rem !important;
+      border: 1px solid #cbd5e1 !important;
+      background: #fff !important;
+      color: #334155 !important;
+      break-inside: avoid;
+    }
+    .reportes-page .row-indicadores {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.45rem !important;
+      margin-bottom: 0.65rem !important;
+    }
+    .reportes-page .card-indicador {
+      padding: 0.65rem !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+      break-inside: avoid;
+    }
+    .reportes-page .card-indicador .numero { font-size: 1.35rem !important; }
+    .reportes-page .card-indicador .etiqueta { font-size: 0.72rem !important; }
+    .reportes-page .seccion {
+      margin-bottom: 0.65rem !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+      break-inside: avoid;
+    }
+    .reportes-page .seccion-body { padding: 0.65rem !important; }
+    .reportes-page .table-responsive { overflow: visible !important; }
+    .reportes-page .table-hermila { width: 100% !important; font-size: 0.8rem; }
+    .reportes-page .table-hermila tr { break-inside: avoid; }
+    .reportes-page .row.g-3 {
+      --bs-gutter-x: 0.65rem;
+      --bs-gutter-y: 0.65rem;
+      margin-right: 0 !important;
+      margin-left: 0 !important;
+    }
+    .reportes-page .row.g-3 > .col-md-6 {
+      flex: 0 0 50% !important;
+      width: 50% !important;
+    }
+    .reportes-page .card {
+      height: auto !important;
+      box-shadow: none !important;
+      break-inside: avoid;
+    }
+    .reportes-page .card-header { padding: 0.5rem 0.65rem !important; }
+    .reportes-page .card-body { padding: 0.5rem 0.65rem !important; }
+    .reportes-page canvas { max-width: 100% !important; max-height: 160px !important; }
+    .reportes-page a { color: inherit !important; text-decoration: none !important; }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="reportes-page">
 <div class="page-header">
   <div class="d-flex justify-content-between align-items-start">
     <div>
       <h2>Reportes estadísticos</h2>
       <p class="subtitulo">Estadísticas agregadas y anónimas para la toma de decisiones.</p>
+      <p class="periodo-impreso" style="display: none;">
+        Periodo consultado: {{ periodo|capfirst }}{% if periodo == 'personalizado' and fecha_desde and fecha_hasta %}, del {{ fecha_desde }} al {{ fecha_hasta }}{% endif %}
+      </p>
     </div>
-    <a href="{% url 'direccion:panel' %}" class="btn-secundario">
+    <a href="{% url 'direccion:panel' %}" class="btn-secundario no-imprimir">
       <i class="bi bi-arrow-left"></i> Volver al panel
     </a>
   </div>
@@ -28,7 +123,7 @@
 {% endif %}
 
 <!-- Filtros de periodo -->
-<div class="seccion">
+<div class="seccion reportes-filtros no-imprimir">
   <div class="seccion-body">
     <form method="get" class="form-grid align-items-end" id="form-reportes">
       <div>
@@ -46,7 +141,7 @@
       </div>
       <div>
         <label class="form-label-hermila">Hasta</label>
-        <input type="date" name="fecha_hasta" class="form-control-hermila" id="fecha_hasta" value="{{ fecha_hasta }}" {% if periodo != 'personalizado' %}disabled{% endif %}>
+        <input type="date" name="fecha_hasta" class="form-control-hermila" id="fecha_hasta" value="{{ fecha_hasta }}">
       </div>
       <div style="display: flex; align-items: end; gap: 0.5rem;">
         <button type="submit" class="btn-primario-hermila">Generar reporte</button>
@@ -219,6 +314,7 @@
   </div>
 </div>
 
+ </div>
 {% endblock %}
 
 {% block extra_js %}
@@ -229,16 +325,14 @@
     const fechaDesde = document.getElementById('fecha_desde');
     const fechaHasta = document.getElementById('fecha_hasta');
 
-    function toggleFechaHasta() {
-      const esPersonalizado = periodoSelect.value === 'personalizado';
-      fechaHasta.disabled = !esPersonalizado;
-      if (!esPersonalizado) {
-        fechaHasta.value = '';
+    function usarPeriodoPersonalizado(event) {
+      if (event.target.value) {
+        periodoSelect.value = 'personalizado';
       }
     }
 
-    periodoSelect.addEventListener('change', toggleFechaHasta);
-    toggleFechaHasta();
+    fechaDesde.addEventListener('change', usarPeriodoPersonalizado);
+    fechaHasta.addEventListener('change', usarPeriodoPersonalizado);
 
     Chart.defaults.color = '#6B7280';
     Chart.defaults.font.family = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';

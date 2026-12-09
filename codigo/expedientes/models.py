@@ -34,6 +34,16 @@ class Mujer(models.Model):
         verbose_name = "Mujer"
         verbose_name_plural = "Mujeres"
 
+    @property
+    def edad(self):
+        """Edad en años cumplidos, calculada desde la fecha de nacimiento."""
+        if not self.fecha_nacimiento:
+            return None
+        hoy = timezone.now().date()
+        return hoy.year - self.fecha_nacimiento.year - (
+            (hoy.month, hoy.day) < (self.fecha_nacimiento.month, self.fecha_nacimiento.day)
+        )
+
     def __str__(self):
         return self.nombre_completo
 
@@ -262,4 +272,3 @@ class Agresor(models.Model):
     def __str___(self):
         return f"Agresor {self.no_agresor}: {self.nombre_identificador} ({self.relacion}) - Expediente: {self.id_expediente}"
 
-    

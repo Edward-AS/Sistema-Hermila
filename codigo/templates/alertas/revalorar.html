@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Revalorar alerta #{{ alerta.id_expediente_id }} · Hermila{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Revalorar riesgo</h2>
+      <p class="subtitulo">Expediente #{{ expediente.id_expediente }} · {{ expediente.id_mujer.nombre_completo }}</p>
+    </div>
+    <a href="{% url 'usuarios:dashboard' %}" class="btn-secundario">
+      <i class="bi bi-arrow-left"></i> Volver al panel
+    </a>
+  </div>
+</div>
+
+{% include 'partials/mensajes.html' %}
+
+<div class="seccion" style="max-width: 760px; margin: 0 auto;">
+  <div class="seccion-body">
+    <div class="alert alert-warning border-0" style="border-radius: 10px;">
+      <strong>Valoración actual:</strong> {{ nivel_actual }}<br>
+      <strong>Alerta:</strong> {{ alerta.motivo|truncatechars:240 }}
+    </div>
+
+    <form method="post" onsubmit="return confirm('¿Confirma guardar esta revaloración? Si el nivel es Bajo, la alerta se marcará como resuelta.');">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label-hermila" for="nivel-riesgo">Nuevo nivel de riesgo <span class="req">*</span></label>
+        <select class="form-control-hermila" id="nivel-riesgo" name="nivel_riesgo" required>
+          <option value="">Seleccione el nivel observado...</option>
+          {% for nivel in niveles_riesgo %}
+          <option value="{{ nivel }}" {% if nivel_seleccionado == nivel %}selected{% endif %}>{{ nivel }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group mt-3">
+        <label class="form-label-hermila" for="justificacion">Justificación de la revaloración <span class="req">*</span></label>
+        <textarea class="form-control-hermila" id="justificacion" name="justificacion" rows="4" required
+                  placeholder="Describa la disminución o mitigación observada y los elementos que sustentan el nuevo nivel.">{{ justificacion }}</textarea>
+      </div>
+
+      <p class="form-note mt-3">La revaloración quedará registrada en el historial con el usuario, la fecha y la justificación. Si el nuevo nivel es Bajo, la alerta se resolverá; con cualquier otro nivel permanecerá activa.</p>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn-primario-hermila">Guardar revaloración</button>
+        <a href="{% url 'usuarios:dashboard' %}" class="btn-secundario">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

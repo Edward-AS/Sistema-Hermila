@@ -101,7 +101,7 @@ def dashboard(request):
     alertas_qs = (
         Alerta.objects.filter(estado="Activa")
         .select_related("id_expediente__id_mujer")
-        .order_by("-fecha_generacion")[:10]
+        .order_by("-fecha_generacion", "-id_expediente", "-no_alerta")[:10]
     )
     alertas_activas = alertas_qs.count()
 
@@ -132,6 +132,7 @@ def dashboard(request):
             else a.id_expediente.riesgo_inicial
         )
         alertas_lista.append({
+            "no_alerta": a.no_alerta,
             "id_expediente": a.id_expediente.id_expediente,
             "nombre_mujer": a.id_expediente.id_mujer.nombre_completo if a.id_expediente.id_mujer else "—",
             "tipo_alerta": a.tipo_alerta,
